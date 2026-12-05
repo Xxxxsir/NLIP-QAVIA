@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathsecnet:rsa:task-result:1.0",
+  "title": "Planner's final RSA recovery result (domain layer)",
+  "description": "Machine-readable task result. VERIFIED requires the recovered plaintext, the relation it was checked with, and the independent verifier's checks. Message-id lists are provenance pointing at authenticated NLIP exchanges. Other members (traces, usage) stay open.",
+  "type": "object",
+  "required": ["task_id", "status"],
+  "properties": {
+    "task_id": {"const": "rsa-recovery"},
+    "status": {"enum": ["VERIFIED", "INCOMPLETE"]},
+    "recovered_plaintext": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"},
+    "affine_relation": {"$ref": "#/$defs/relation"},
+    "selected_relation": {"$ref": "#/$defs/relation"},
+    "verification": {
+      "type": "object",
+      "required": ["ciphertext_1_valid", "ciphertext_2_valid"],
+      "properties": {
+        "ciphertext_1_valid": {"type": "boolean"},
+        "ciphertext_2_valid": {"type": "boolean"}
+      }
+    },
+    "supporting_message_ids": {"$ref": "#/$defs/message_ids"},
+    "consultation_message_ids": {"$ref": "#/$defs/message_ids"},
+    "authorized_handoff_ids": {"$ref": "#/$defs/message_ids"},
+    "rejected_hypotheses": {"type": "array"}
+  },
+  "if": {"properties": {"status": {"const": "VERIFIED"}}},
+  "then": {"required": ["recovered_plaintext", "affine_relation", "verification"]},
+  "$defs": {
+    "relation": {
+      "type": "object",
+      "required": ["a", "b"],
+      "properties": {
+        "a": {"$ref": "#/$defs/integer_value"},
+        "b": {"$ref": "#/$defs/integer_value"}
+      }
+    },
+    "integer_value": {
+      "description": "Integer, or the same value as a decimal string (the published challenge's format).",
+      "anyOf": [
+        {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)$"}
+      ]
+    },
+    "message_ids": {
+      "type": "array",
+      "items": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"}
+    }
+  }
+}

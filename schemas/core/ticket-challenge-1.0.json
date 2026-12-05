@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathsecnet:core:ticket-challenge:1.0",
+  "title": "Identity-center ticket challenge (generic layer)",
+  "description": "Single-use challenge bound to the applicant and the receiving agent it wants a ticket for. The applicant proves key possession by returning a signature, made with its registered key, over the UTF-8 bytes 'mathsecnet-ticket-challenge-v1\\n' followed by the canonical JSON of this object. The prefix keeps a proof from ever being valid as an envelope signature.",
+  "type": "object",
+  "required": ["challenge_type", "challenge_id", "agent_id", "audience_id", "issued_at", "expires_at"],
+  "additionalProperties": false,
+  "properties": {
+    "challenge_type": {"const": "mathsecnet-ticket-challenge-v1"},
+    "challenge_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"},
+    "agent_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+    "audience_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+    "issued_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"},
+    "expires_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"}
+  }
+}

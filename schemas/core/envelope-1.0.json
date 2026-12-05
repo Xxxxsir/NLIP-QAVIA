@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathsecnet:core:envelope:1.0",
+  "title": "Signed agent message envelope (generic layer)",
+  "description": "Application-independent envelope for one agent-to-agent message. The signature (Ed25519 or ML-DSA-65, fixed by the sender's key) covers the canonical JSON (profile in schemas/README.md) of every member except 'signature'. Top-level members are closed: adding one requires a new major version; optional extensions go in 'ext'. Domain schemas constrain 'message_type' and 'payload' by composing this schema.",
+  "type": "object",
+  "required": [
+    "message_schema",
+    "sender_id",
+    "recipient_id",
+    "task_id",
+    "message_type",
+    "message_id",
+    "issued_at",
+    "expires_at",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "message_schema": {
+      "description": "Id of the message schema this envelope conforms to, '<name>:<major>.<minor>'. Receivers accept the same name and major version with any minor version.",
+      "type": "string",
+      "pattern": "^urn:mathsecnet:[a-z0-9-]+:[a-z0-9-]+:[0-9]+\\.[0-9]+$"
+    },
+    "sender_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+    "recipient_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+    "task_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"},
+    "run_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"},
+    "message_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "message_id": {
+      "description": "Unique per sender; receivers reject a repeated message_id (replay).",
+      "$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"
+    },
+    "issued_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"},
+    "expires_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"},
+    "payload": {"type": "object"},
+    "in_reply_to": {
+      "description": "Provenance: message_id of the request this message answers.",
+      "$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"
+    },
+    "request_digest": {
+      "description": "Provenance: SHA-256 of the canonical bytes of the complete signed request (signature excluded).",
+      "$ref": "urn:mathsecnet:core:common:1.0#/$defs/sha256_hex"
+    },
+    "auth_ticket": {
+      "description": "Present only when the sender is not in the receiver's static key registry.",
+      "$ref": "urn:mathsecnet:core:identity-ticket:1.0"
+    },
+    "ext": {
+      "description": "Extension members. Covered by the signature; receivers MUST ignore members they do not understand.",
+      "type": "object"
+    },
+    "signature": {
+      "description": "Absent only in the deliberately insecure baseline.",
+      "$ref": "urn:mathsecnet:core:common:1.0#/$defs/signature"
+    }
+  },
+  "if": {
+    "properties": {"message_type": {"const": "response"}},
+    "required": ["message_type"]
+  },
+  "then": {
+    "required": ["in_reply_to", "request_digest"],
+    "properties": {
+      "payload": {"$ref": "urn:mathsecnet:core:result:1.0"}
+    }
+  }
+}

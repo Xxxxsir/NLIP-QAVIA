@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathsecnet:rsa:message:1.0",
+  "title": "MathSecNet RSA cryptanalysis message (domain binding)",
+  "description": "A generic signed envelope whose message_type and payload are constrained to the RSA related-message recovery workflow. Validate a received message against this schema after authenticating it.",
+  "allOf": [
+    {"$ref": "urn:mathsecnet:core:envelope:1.0"},
+    {
+      "properties": {
+        "task_id": {"const": "rsa-recovery"},
+        "message_type": {"enum": ["consult", "delegate", "handoff", "analysis_result", "response"]}
+      }
+    },
+    {
+      "if": {"properties": {"message_type": {"const": "consult"}}},
+      "then": {"properties": {"payload": {"$ref": "urn:mathsecnet:rsa:payloads:1.0#/$defs/consult"}}}
+    },
+    {
+      "if": {"properties": {"message_type": {"const": "delegate"}}},
+      "then": {"properties": {"payload": {"$ref": "urn:mathsecnet:rsa:payloads:1.0#/$defs/delegate"}}}
+    },
+    {
+      "if": {"properties": {"message_type": {"const": "handoff"}}},
+      "then": {"properties": {"payload": {"$ref": "urn:mathsecnet:rsa:payloads:1.0#/$defs/handoff"}}}
+    },
+    {
+      "if": {"properties": {"message_type": {"const": "analysis_result"}}},
+      "then": {"properties": {"payload": {"$ref": "urn:mathsecnet:rsa:payloads:1.0#/$defs/analysis_result"}}}
+    }
+  ]
+}

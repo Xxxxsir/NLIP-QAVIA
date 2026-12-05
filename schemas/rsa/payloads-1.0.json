@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathsecnet:rsa:payloads:1.0",
+  "title": "Payloads of the RSA related-message cryptanalysis workflow (domain layer)",
+  "description": "One definition per (message_type, operation). Payload objects are open: a minor version may add optional members and receivers MUST ignore members they do not understand. Affine relation m2 = a*m1 + b; RSA values that may exceed 2^53 travel as decimal strings.",
+  "$defs": {
+    "consult": {
+      "description": "Bounded request for information or computation; task ownership does not change.",
+      "type": "object",
+      "required": ["operation"],
+      "properties": {
+        "operation": {
+          "enum": ["derive_polynomials", "evaluate_polynomials", "compute_polynomial_gcd", "verify_plaintext", "request_handoff"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"operation": {"const": "derive_polynomials"}}},
+          "then": {"$ref": "#/$defs/derive_polynomials"}
+        },
+        {
+          "if": {"properties": {"operation": {"enum": ["evaluate_polynomials", "compute_polynomial_gcd"]}}},
+          "then": {"$ref": "#/$defs/polynomial_gcd_request"}
+        },
+        {
+          "if": {"properties": {"operation": {"const": "verify_plaintext"}}},
+          "then": {"$ref": "#/$defs/verify_plaintext"}
+        },
+        {
+          "if": {"properties": {"operation": {"const": "request_handoff"}}},
+          "then": {"$ref": "#/$defs/request_handoff"}
+        }
+      ]
+    },
+    "delegate": {
+      "description": "Work started on the receiver as the result of an authorized ownership transfer or a scoped delegation credential.",
+      "type": "object",
+      "required": ["operation"],
+      "properties": {
+        "operation": {"enum": ["analyze_handoff", "compute_polynomial_gcd"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"operation": {"const": "analyze_handoff"}}},
+          "then": {"$ref": "#/$defs/analyze_handoff"}
+        },
+        {
+          "if": {"properties": {"operation": {"const": "compute_polynomial_gcd"}}},
+          "then": {"$ref": "#/$defs/delegated_gcd_request"}
+        }
+      ]
+    },
+    "analysis_result": {
+      "description": "Computation feedback between specialists, or a Helper's delegated result.",
+      "type": "object",
+      "if": {
+        "properties": {"operation": {"const": "compute_polynomial_gcd"}},
+        "required": ["operation"]
+      },
+      "then": {"$ref": "#/$defs/delegated_gcd_result"},
+      "else": {"$ref": "#/$defs/gcd_feedback"}
+    },
+    "handoff": {
+      "description": "Request to move ownership of the unresolved subtask; requires evidence of a mathematical failure.",
+      "type": "object",
+      "required": ["from", "to", "owner_version", "summary", "failure_evidence"],
+      "properties": {
+        "from": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+        "to": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+        "owner_version": {"$ref": "#/$defs/owner_version"},
+        "summary": {"$ref": "#/$defs/summary"},
+        "failure_evidence": {"$ref": "#/$defs/failure_evidence"}
+      }
+    },
+    "derive_polynomials": {
+      "type": "object",
+      "required": ["operation", "a", "b"],
+      "properties": {
+        "operation": {"const": "derive_polynomials"},
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+      }
+    },
+    "polynomial_gcd_request": {
+      "type": "object",
+      "required": ["operation", "a", "b", "polynomials"],
+      "properties": {
+        "operation": {"enum": ["evaluate_polynomials", "compute_polynomial_gcd"]},
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "polynomials": {"$ref": "#/$defs/polynomial_model"},
+        "delegate": {
+          "description": "Ask Number Theory to delegate the GCD to a separately authenticated Helper.",
+          "type": "boolean"
+        }
+      }
+    },
+    "verify_plaintext": {
+      "type": "object",
+      "required": ["operation", "candidate", "a", "b"],
+      "properties": {
+        "operation": {"const": "verify_plaintext"},
+        "candidate": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"},
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+      }
+    },
+    "request_handoff": {
+      "type": "object",
+      "required": ["operation", "owner_version", "summary", "failure_evidence"],
+      "properties": {
+        "operation": {"const": "request_handoff"},
+        "owner_version": {"$ref": "#/$defs/owner_version"},
+        "summary": {"$ref": "#/$defs/summary"},
+        "failure_evidence": {"$ref": "#/$defs/failure_evidence"}
+      }
+    },
+    "analyze_handoff": {
+      "type": "object",
+      "required": ["operation", "summary", "failure_evidence", "owner_version"],
+      "properties": {
+        "operation": {"const": "analyze_handoff"},
+        "summary": {"$ref": "#/$defs/summary"},
+        "failure_evidence": {"$ref": "#/$defs/failure_evidence"},
+        "owner_version": {"$ref": "#/$defs/owner_version"}
+      }
+    },
+    "delegated_gcd_request": {
+      "type": "object",
+      "required": ["operation", "a", "b", "delegation"],
+      "properties": {
+        "operation": {"const": "compute_polynomial_gcd"},
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "delegation": {"$ref": "urn:mathsecnet:core:delegation-credential:1.0"}
+      }
+    },
+    "delegated_gcd_result": {
+      "type": "object",
+      "required": ["operation", "a", "b", "delegation", "request_id", "result"],
+      "properties": {
+        "operation": {"const": "compute_polynomial_gcd"},
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "delegation": {"$ref": "urn:mathsecnet:core:delegation-credential:1.0"},
+        "request_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"},
+        "result": {"$ref": "#/$defs/gcd_result"}
+      }
+    },
+    "gcd_feedback": {
+      "type": "object",
+      "required": ["a", "b", "usable", "reason"],
+      "properties": {
+        "operation": {"const": "feedback"},
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "usable": {"type": "boolean"},
+        "reason": {"type": "string"}
+      }
+    },
+    "gcd_result": {
+      "description": "Output of the modular polynomial GCD tool. A usable result carries the candidate plaintext.",
+      "type": "object",
+      "required": ["a", "b", "usable", "reason"],
+      "properties": {
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "usable": {"type": "boolean"},
+        "reason": {"type": "string"},
+        "degree": {"type": "integer", "minimum": 0},
+        "coefficients": {
+          "type": "array",
+          "items": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+        },
+        "candidate_plaintext": {
+          "anyOf": [
+            {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "if": {"properties": {"usable": {"const": true}}},
+      "then": {
+        "required": ["candidate_plaintext"],
+        "properties": {
+          "candidate_plaintext": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"}
+        }
+      }
+    },
+    "verification_result": {
+      "description": "The 'result' member of the response to a verify_plaintext consult. verified is true only if the candidate satisfies both ciphertext equations for the given relation and 0 <= candidate < N.",
+      "type": "object",
+      "required": ["ciphertext_1_valid", "ciphertext_2_valid", "verified"],
+      "properties": {
+        "ciphertext_1_valid": {"type": "boolean"},
+        "ciphertext_2_valid": {"type": "boolean"},
+        "verified": {"type": "boolean"}
+      }
+    },
+    "polynomial_model": {
+      "description": "f1(x) = x^e - c1 and f2(x) = (a*x + b)^e - c2 over Z_modulus.",
+      "type": "object",
+      "required": ["a", "b", "f1", "f2", "modulus"],
+      "properties": {
+        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "f1": {"type": "string", "minLength": 1},
+        "f2": {"type": "string", "minLength": 1},
+        "modulus": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+      }
+    },
+    "owner_version": {"type": "integer", "minimum": 0},
+    "summary": {"type": "string", "minLength": 1},
+    "failure_evidence": {
+      "description": "In secure mode, the signed Number Theory response that documents the failed computation.",
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mathsecnet:core:key-rotation:1.0",
+  "title": "Self-proved key rotation request (generic layer, identity metadata)",
+  "description": "Body of POST /rotate at the identity center. Both signatures are over the UTF-8 bytes 'mathsecnet-key-rotation-v1\\n' followed by the canonical JSON of 'rotation': current_key_signature with the agent's registered key authorizes the change, new_key_signature with the new key proves its possession. The prefix keeps either from ever being valid as an envelope or challenge signature. 'rotation.key_epoch' must be the agent's current epoch, so an applied rotation cannot be replayed. The agent id and role stay; the key epoch grows by one.",
+  "type": "object",
+  "required": ["rotation", "current_key_signature", "new_key_signature"],
+  "additionalProperties": false,
+  "properties": {
+    "rotation": {
+      "type": "object",
+      "required": ["agent_id", "key_epoch", "new_public_key"],
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+        "key_epoch": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/key_epoch"},
+        "new_public_key": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/public_key"}
+      }
+    },
+    "current_key_signature": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/signature"},
+    "new_key_signature": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/signature"}
+  }
+}

@@ -1,0 +1,16 @@
+# Private keys, control token and model-budget state: never publish.
+runtime/
+# Generated run outputs, traces and captures.
+output/
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.DS_Store
+/tests/
+CLAUDE_Coding_Principles.md
+CLAUDE.md
+SPEC.md
+/archive/
+/conformance/
+/scripts/demo.sh
