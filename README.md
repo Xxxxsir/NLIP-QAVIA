@@ -35,16 +35,18 @@ scripts/                   guided demo and the experiments E1-E6
 ```
 
 ## Setup
+Download the code and install the dependencies into a virtual environment (Python 3.14 tested):
 ```bash
 git clone https://github.com/Xxxxsir/NLIP-QAVIA.git && cd NLIP-QAVIA
-```
-```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
+Then run the guided demo. It needs no API key: an offline mode replaces the language models with fixed
+tool calls. In about 30 seconds it attacks the baseline and NLIP-QAVIA with the same ten attacks, walks
+a new agent through joining at runtime, and takes it through its key lifecycle, printing every step:
 ```bash
 ./demo.sh
 ```
-The guided demo runs in about 30 seconds and prints every step. Example:
+Its last screen should be:
 ```
  Attack               Baseline             NLIP-QAVIA
  Impersonation        ACCEPTED             rejected: invalid_signature
@@ -83,77 +85,120 @@ lifecycle (rotation to ML-DSA-65, a thief's retired key and ticket refused, revo
   schema-versioned messages written by LLM agents were valid (Table 5).
 
 ### Experiments
-Run from the repository root with the environment of *Getting started*. Results go to `output/`.      Absolute timings vary with the machine; counts, verdicts and reason codes must match exactly.
+Each experiment below reproduces one claim. Run them from the repository root after *Setup*; each writes
+its results to `output/`. Timings vary with the machine, but counts, verdicts and reason codes must
+match exactly. E1–E5 are offline (no API key) and take under a minute each.
 
-| | Claim | Command | Expected result |
+| | Claim | What it runs | Time |
 |---|---|---|---|
-| E1 | C1 | `.venv/bin/python -m scripts.attack_matrix --output output/attack_matrix.json` | 22 attacks `as specified=True (ML-DSA-65: True)`; baseline accepts 18 of them. A 23rd row, `schema_downgrade_to_v0`, is the documented limitation (legacy messages without a schema skip schema validation) |
-| E2 | C2 | `./demo.sh` | `Key lifecycle ...: passed` |
-| E3 | C3 | `.venv/bin/python -m scripts.bench_pq --output output/bench_pq.json` | sign 28 vs. 278 µs; runtime request 1,067 vs. 17,897 bytes |
-| E4 | C4 | `.venv/bin/python -m scripts.bench --output output/bench.json` | per-message breakdown and HTTP latency of Figure 3 |
-| E5 | C5 | see below | `all 2 implementations match all 52 vectors`; `3000/3000 cases agree (3291 messages judged); canonical: 1000/1000 documents agree` |
-| E6 | C6 | see *Live LLM runs* | recoveries verified; messages schema-valid |
+| E1 | C1 | every attack against the baseline and NLIP-QAVIA (Ed25519 and ML-DSA-65) | 10 s |
+| E2 | C2 | one runtime agent through rotation, migration, revocation and recovery | 30 s |
+| E3 | C3 | the same costs and sizes with Ed25519 and with ML-DSA-65 keys | 40 s |
+| E4 | C4 | the cost of each security step, and of a whole recovery | 40 s |
+| E5 | C5 | both implementations on the conformance vectors and on mutated messages | 10 s |
+| E6 | C6 | the full system with real LLM agents | hours; needs an API key |
 
-**E5: two independent implementations.** The second implementation (`interop/sdk_agent/`) is built on
-the official [`nlip-sdk`](https://pypi.org/project/nlip-sdk/), with PyNaCl instead of `cryptography` and
-its own canonical JSON encoder. It shares only `schemas/` with the reference implementation and runs in
-its own environment:
+**E1: attacks (C1).** Starts the baseline and NLIP-QAVIA (once with Ed25519 keys, once with ML-DSA-65
+keys) on localhost and sends each attack of Table 1 end to end. An attack counts as stopped only if it
+is rejected with the reason code the specification predicts.
 ```bash
-python3 -m venv interop/sdk_agent/.venv && interop/sdk_agent/.venv/bin/pip install nlip-sdk==0.1.3 pynacl jsonschema httpx
+.venv/bin/python -m scripts.attack_matrix --output output/attack_matrix.json
 ```
-```bash
-.venv/bin/python -m nlip_qavia.conformance --output output/conformance/reference.json
-```
-```bash
-interop/sdk_agent/.venv/bin/python interop/sdk_agent/conformance.py --output output/conformance/sdk.json
-```
-```bash
-.venv/bin/python -m scripts.compare_conformance output/conformance/reference.json output/conformance/sdk.json
-```
-```bash
-.venv/bin/python -m scripts.differential_test --cases 3000 --seed 562 --output output/differential.json
-```
+*Expected:* 22 rows end in `as specified=True (ML-DSA-65: True)`, and the baseline accepts 18 of them.
+A 23rd row, `schema_downgrade_to_v0`, is accepted by both systems: it is the documented limitation that
+legacy messages without a schema skip schema validation.
 
-**E6: live LLM runs.** Without offline mode, the specialists are LLM agents (OpenAI Agents SDK). Any
-OpenAI-compatible endpoint works; the paper used `deepseek-v4-flash` by default.
+**E2: credential lifecycle (C2).** Part 4 of the guided demo takes one runtime agent from Ed25519 to
+ML-DSA-65, then revokes and recovers it while every other agent keeps running; a thief retries the
+retired key and ticket after each step.
+```bash
+./demo.sh
+```
+*Expected:* `Key lifecycle (rotation, migration, revocation, recovery): passed`.
+
+**E3: post-quantum cost (C3).** Measures signing, verification, message admission, HTTP round trips,
+a whole recovery and message sizes, first with Ed25519 keys and then with ML-DSA-65 keys everywhere
+(Table 3).
+```bash
+.venv/bin/python -m scripts.bench_pq --output output/bench_pq.json
+```
+*Expected:* signing takes about 28 µs with Ed25519 and 278 µs with ML-DSA-65; a runtime sender's
+request is 1,067 bytes and 17,897 bytes.
+
+**E4: cost of the security layer (C4).** Measures each step a receiver performs (canonicalization,
+signature, schema, ticket), HTTP latency against the baseline, and a whole recovery (Figure 3).
+```bash
+.venv/bin/python -m scripts.bench --output output/bench.json
+```
+*Expected:* schema validation dominates processing one message (about 0.28 of 0.37 ms); a request over
+local HTTP costs 1–2 ms more than the baseline (7.0 vs. 5.6 ms in the paper), and a whole recovery
+gains a few milliseconds (7.2 ms in the paper).
+
+**E5: two independent implementations (C5).** The second implementation in `interop/sdk_agent/` was
+written separately on the official [`nlip-sdk`](https://pypi.org/project/nlip-sdk/), with PyNaCl instead
+of `cryptography` and its own canonical JSON encoder; it shares only `schemas/` with `nlip_qavia/`. The
+script gives it its own environment on the first run, lets both implementations judge the 52
+conformance vectors and compares their verdicts, then runs the differential test: 3,000 valid messages
+mutated at random (sender, recipient, times, signature, schema, payload, ticket) and 1,000 random
+documents, each judged by both.
+```bash
+scripts/interop_check.sh
+```
+*Expected:* `all 2 implementations match all 52 vectors` and
+`3000/3000 cases agree (3291 messages judged); canonical: 1000/1000 documents agree`.
+
+**E6: live LLM runs (C6).** Replaces the offline driver with real LLM agents (OpenAI Agents SDK) and runs
+recoveries, recoveries with handoff, delegation, the baselines and the SDK auditor against live replies.
+It needs an OpenAI-compatible endpoint; the paper used `deepseek-v4-flash` and four other models.
+First point the agents at your endpoint:
 ```bash
 export QAVIA_LLM_BASE_URL=<endpoint> QAVIA_LLM_API_KEY=<key> QAVIA_LLM_MODEL=deepseek-v4-flash
 ```
+Then run five repetitions of every workflow with that model:
 ```bash
 .venv/bin/python -m scripts.live_evaluation --configs main --repeats 5 --output-dir output/live
 ```
-Add `sweep --sweep-models <m1,m2,...>` and `mixed --mixed-models <agent=model,...>` to the configurations
-for the other models of Table 5. Model outputs and latencies vary between runs.
+*Expected:* every recovery is verified and every schema-versioned message is valid; one line per run
+goes to `output/live/runs.jsonl`. Latencies and model call counts vary with the model. For the other
+rows of Table 5, add `sweep --sweep-models <m1,m2,...>` or `mixed --mixed-models <agent=model,...>`
+to `--configs`.
 
 ## Running the system by hand
-Start the secure deployment (four static agents, the identity center, and a Helper that joins at runtime):
+To try the system yourself rather than reproduce the paper, start a deployment and drive it from a
+second terminal. **Terminal 1** starts the four static agents, the identity center, and a Helper that
+joins at runtime, and keeps them running (`--mode insecure` starts the baseline instead):
 ```bash
 QAVIA_OFFLINE=1 QAVIA_WIRE=nlip .venv/bin/python -m nlip_qavia.launch_agents --mode secure
 ```
-`--mode insecure` starts the baseline instead. In a second terminal:
+**Terminal 2** first sets the same mode:
 ```bash
 export QAVIA_OFFLINE=1 QAVIA_WIRE=nlip
 ```
+Run one RSA recovery through the agents; the signed result is written to `output/recovery.json`:
 ```bash
 .venv/bin/python -m nlip_qavia.cli solve --secure --output output/recovery.json
 ```
+Send a message that claims to come from the Number Theory agent but is signed by a rogue agent; the
+Planner rejects it with `invalid_signature`:
 ```bash
 .venv/bin/python -m nlip_qavia.cli attack --secure --output output/impersonation.json
 ```
-Manage a runtime identity while every agent keeps running. `join_agent` registers a new Helper key and
-then serves the Helper, so run it in a third terminal (with the same `export`):
+**Terminal 3** joins the Helper again with a fresh key on a new port while nothing restarts. The command
+registers the key at the identity center and then keeps serving the Helper (set the same `export` first):
 ```bash
 .venv/bin/python -m nlip_qavia.join_agent --agent helper-agent --role helper --port 8105
 ```
-Then, back in the second terminal:
+Back in **terminal 2**, the Helper rotates to a post-quantum ML-DSA-65 key (its current key signs the
+change), and tickets for the old key are refused from then on:
 ```bash
 .venv/bin/python -m nlip_qavia.manage_identity rotate --agent helper-agent --key-algorithm ml-dsa-65
 ```
+The operator revokes the Helper: it gets no more tickets, and receivers refuse the ones it holds.
+Running the `join_agent` command again recovers it with a new key:
 ```bash
 .venv/bin/python -m nlip_qavia.manage_identity revoke --agent helper-agent
 ```
-`join_agent` joins or recovers an agent with a new key; `rotate` is signed by the agent's current key;
-`revoke` is an operator action.
+Settings, all optional except in live mode:
 
 | Environment variable | Effect |
 |---|---|
