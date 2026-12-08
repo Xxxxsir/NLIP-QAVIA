@@ -5,7 +5,7 @@
 ![Offline demo: no API key](https://img.shields.io/badge/demo-offline,_no_API_key_needed-green.svg)
 
 This repository is the artifact of the SafeOSE '27 Open-Source AI Security Hackathon report
-(co-located with NDSS 2027, Area 02: agent identity and authentication). It contains the reference
+(Area 02: agent identity and authentication). It contains the reference
 implementation, an independent second implementation, the JSON Schemas, the conformance vectors and
 the scripts behind every number in the paper.
 
@@ -17,7 +17,23 @@ the scripts behind every number in the paper.
 proves possession of its key to the identity center and receives a ticket bound to one receiver.
 (b) Each key has an epoch: an agent rotates its key, migrates to ML-DSA-65 and can be revoked, keeping its identifier.</em></p>
 
-
+## Repository structure
+```
+nlip_qavia/                reference implementation
+  communication/           NLIP wire (ECMA-430), client, server with the ordered admission checks
+  security/                canonical JSON, Ed25519 and ML-DSA-65 signing, tickets, key lifecycle,
+                           role policy, delegation
+  identity_center.py       registration, challenge-response tickets, rotation, revocation, key status
+  join_agent.py            operator tool: join or recover an agent at runtime
+  manage_identity.py       rotate or revoke a runtime identity
+  launch_agents.py         start a deployment (secure or baseline)
+  agents/, crypto/         case-study agents (offline or LLM) and the RSA mathematics
+interop/sdk_agent/         independent implementation on the official nlip-sdk
+schemas/                   JSON Schemas: core/ (generic) and rsa/ (case study); REASON_CODES.md
+conformance/               vectors-1.0.json: 9 canonical-form and 43 message vectors with expected verdicts
+scripts/                   guided demo and the experiments E1-E6
+docs/figures/              figures of this README
+```
 
 ## Setup
 ```bash
@@ -70,14 +86,14 @@ lifecycle (rotation to ML-DSA-65, a thief's retired key and ticket refused, revo
 ### Experiments
 Run from the repository root with the environment of *Getting started*. Results go to `output/`.      Absolute timings vary with the machine; counts, verdicts and reason codes must match exactly.
 
-| | Claim | Command | Time | Expected result |
-|---|---|---|---|---|
-| E1 | C1 | `.venv/bin/python -m scripts.attack_matrix --output output/attack_matrix.json` | 10 s | 22 attacks `as specified=True (ML-DSA-65: True)`; baseline accepts 18 of them. A 23rd row, `schema_downgrade_to_v0`, is the documented limitation (legacy messages without a schema skip schema validation) |
-| E2 | C2 | `./demo.sh` | 30 s | `Key lifecycle ...: passed` |
-| E3 | C3 | `.venv/bin/python -m scripts.bench_pq --output output/bench_pq.json` | 40 s | sign 28 vs. 278 µs; runtime request 1,067 vs. 17,897 bytes |
-| E4 | C4 | `.venv/bin/python -m scripts.bench --output output/bench.json` | 40 s | per-message breakdown and HTTP latency of Figure 3 |
-| E5 | C5 | see below | 10 s | `all 2 implementations match all 52 vectors`; `3000/3000 cases agree (3291 messages judged); canonical: 1000/1000 documents agree` |
-| E6 | C6 | see *Live LLM runs* | hours, API cost | recoveries verified; messages schema-valid |
+| | Claim | Command | Expected result |
+|---|---|---|---|
+| E1 | C1 | `.venv/bin/python -m scripts.attack_matrix --output output/attack_matrix.json` | 22 attacks `as specified=True (ML-DSA-65: True)`; baseline accepts 18 of them. A 23rd row, `schema_downgrade_to_v0`, is the documented limitation (legacy messages without a schema skip schema validation) |
+| E2 | C2 | `./demo.sh` | `Key lifecycle ...: passed` |
+| E3 | C3 | `.venv/bin/python -m scripts.bench_pq --output output/bench_pq.json` | sign 28 vs. 278 µs; runtime request 1,067 vs. 17,897 bytes |
+| E4 | C4 | `.venv/bin/python -m scripts.bench --output output/bench.json` | per-message breakdown and HTTP latency of Figure 3 |
+| E5 | C5 | see below | `all 2 implementations match all 52 vectors`; `3000/3000 cases agree (3291 messages judged); canonical: 1000/1000 documents agree` |
+| E6 | C6 | see *Live LLM runs* | recoveries verified; messages schema-valid |
 
 **E5: two independent implementations.** The second implementation (`interop/sdk_agent/`) is built on
 the official [`nlip-sdk`](https://pypi.org/project/nlip-sdk/), with PyNaCl instead of `cryptography` and
@@ -148,23 +164,6 @@ Then, back in the second terminal:
 | `QAVIA_IDENTITY_DIR` | keys, trust registry and operator token (default `runtime/identities`) |
 | `QAVIA_LLM_MODEL`, `QAVIA_LLM_BASE_URL`, `QAVIA_LLM_API_KEY` | live mode endpoint |
 
-## Repository structure
-```
-nlip_qavia/                reference implementation
-  communication/           NLIP wire (ECMA-430), client, server with the ordered admission checks
-  security/                canonical JSON, Ed25519 and ML-DSA-65 signing, tickets, key lifecycle,
-                           role policy, delegation
-  identity_center.py       registration, challenge-response tickets, rotation, revocation, key status
-  join_agent.py            operator tool: join or recover an agent at runtime
-  manage_identity.py       rotate or revoke a runtime identity
-  launch_agents.py         start a deployment (secure or baseline)
-  agents/, crypto/         case-study agents (offline or LLM) and the RSA mathematics
-interop/sdk_agent/         independent implementation on the official nlip-sdk
-schemas/                   JSON Schemas: core/ (generic) and rsa/ (case study); REASON_CODES.md
-conformance/               vectors-1.0.json: 9 canonical-form and 43 message vectors with expected verdicts
-scripts/                   guided demo and the experiments E1-E6
-docs/figures/              figures of this README
-```
 
 **Case study.** Agents recover an RSA plaintext with the Franklin–Reiter related-message attack (e = 3).
 Four agents are static (Planner :8100, Algebra :8101, Number Theory :8102, Verifier :8103); a Helper
