@@ -20,16 +20,16 @@ proves possession of its key to the identity center and receives a ticket bound 
 ## Repository structure
 ```
 nlip_qavia/                reference implementation
-  communication/           NLIP wire (ECMA-430), client, server with the ordered admission checks
+  communication/           NLIP wire, client, server with the ordered admission checks
   security/                canonical JSON, signing, tickets, key lifecycle, role policy, delegation
   identity_center.py       registration, challenge-response tickets, rotation, revocation, key status
   join_agent.py            operator tool: join or recover an agent at runtime
   manage_identity.py       rotate or revoke a runtime identity
-  launch_agents.py         start a deployment (secure or baseline)
-  agents/                  case-study agents (offline or LLM)
+  launch_agents.py         start a deployment
+  agents/                  case-study agents
   crypto/                  the RSA mathematics
 interop/sdk_agent/         independent implementation on the official nlip-sdk
-schemas/                   JSON Schemas: core/ (generic) and rsa/ (case study); REASON_CODES.md
+schemas/                   JSON Schemas: core/ (generic) and rsa/ (case study)
 conformance/               vectors-1.0.json: 9 canonical-form and 43 message vectors with expected verdicts
 scripts/                   guided demo and the experiments E1-E6
 ```
