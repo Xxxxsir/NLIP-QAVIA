@@ -11,9 +11,9 @@ from cryptography.exceptions import InvalidSignature
 from .canonical import canonical
 from .identity import AGENTS, IDENTITY_CENTER_ID
 
-TICKET_TYPE = 'mathsecnet-ticket-v1'
+TICKET_TYPE = 'nlip-qavia-ticket-v1'
 TICKET_LIFETIME = 300
-CHALLENGE_TYPE = 'mathsecnet-ticket-challenge-v1'
+CHALLENGE_TYPE = 'nlip-qavia-ticket-challenge-v1'
 
 
 def challenge_signing_bytes(challenge):

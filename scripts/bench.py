@@ -32,10 +32,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from scripts.generate_conformance_vectors import (NOW, VERIFY_PAYLOAD, conformance_vectors, envelope, in_nlip, signed, test_only_key,
                                                   ticket)
-from src.mathsecnet.conformance import trusting_identity_center
-from src.mathsecnet.schema_registry import validate_message_schema
-from src.mathsecnet.security.canonical import canonical
-from src.mathsecnet.security.verify import admit_secure_request
+from nlip_qavia.conformance import trusting_identity_center
+from nlip_qavia.schema_registry import validate_message_schema
+from nlip_qavia.security.canonical import canonical
+from nlip_qavia.security.verify import admit_secure_request
 
 SERVICE_PORTS = [8100, 8101, 8102, 8103]
 IDENTITY_CENTER_PORT = 8090
@@ -112,16 +112,16 @@ class LocalSystem:
         self.mode = mode
         self.wire = wire
         self.identity_dir = scratch_dir / 'identities'
-        self.env = dict(os.environ, MATHSECNET_OFFLINE='1', MATHSECNET_IDENTITY_DIR=str(self.identity_dir),
-                        MATHSECNET_KEY_ALGORITHM=key_algorithm)
-        self.env.pop('MATHSECNET_WIRE', None)
+        self.env = dict(os.environ, QAVIA_OFFLINE='1', QAVIA_IDENTITY_DIR=str(self.identity_dir),
+                        QAVIA_KEY_ALGORITHM=key_algorithm)
+        self.env.pop('QAVIA_WIRE', None)
         if wire == 'nlip':
-            self.env['MATHSECNET_WIRE'] = 'nlip'
+            self.env['QAVIA_WIRE'] = 'nlip'
         self.log = open(scratch_dir / f'launcher-{mode}-{wire}.log', 'w')
         self.launcher = None
 
     def __enter__(self):
-        self.launcher = subprocess.Popen([sys.executable, '-m', 'src.mathsecnet.launch_agents', '--mode', self.mode],
+        self.launcher = subprocess.Popen([sys.executable, '-m', 'nlip_qavia.launch_agents', '--mode', self.mode],
                                          env=self.env, stdout=self.log, stderr=self.log)
         ports = list(SERVICE_PORTS)
         if self.mode == 'secure':
@@ -136,7 +136,7 @@ class LocalSystem:
                 except httpx.TransportError:
                     time.sleep(0.2)
         # This benchmark process acts as the agents it measures, in the same environment the services use.
-        os.environ.pop('MATHSECNET_WIRE', None)
+        os.environ.pop('QAVIA_WIRE', None)
         os.environ.update(self.env)
         return self
 
@@ -145,8 +145,8 @@ class LocalSystem:
         self.launcher.wait(timeout=20)
 
     def act_as(self, agent_id):
-        os.environ['MATHSECNET_AGENT_ID'] = agent_id
-        os.environ['MATHSECNET_AGENT_KEY_PATH'] = str(self.identity_dir / (agent_id + '.key'))
+        os.environ['QAVIA_AGENT_ID'] = agent_id
+        os.environ['QAVIA_AGENT_KEY_PATH'] = str(self.identity_dir / (agent_id + '.key'))
 
     def control_token(self):
         return (self.identity_dir / 'control_token').read_text().strip()
@@ -164,7 +164,7 @@ async def timed_requests(send_one, requests):
 
 
 async def message_latency(system, sender_id, secure, requests):
-    from src.mathsecnet.communication.nlip_client import send
+    from nlip_qavia.communication.nlip_client import send
     system.act_as(sender_id)
 
     async def send_one():
@@ -176,9 +176,9 @@ async def message_latency(system, sender_id, secure, requests):
 
 async def wire_bytes(system, sender_id, secure):
     """Bytes of one request body and its reply body, exactly as sent over HTTP."""
-    from src.mathsecnet.communication.nlip_client import make_envelope, request_service_ticket
-    from src.mathsecnet.communication.nlip_wire import nlip_wire_enabled, wrap_in_nlip
-    from src.mathsecnet.schema_registry import MESSAGE_SCHEMA_ID
+    from nlip_qavia.communication.nlip_client import make_envelope, request_service_ticket
+    from nlip_qavia.communication.nlip_wire import nlip_wire_enabled, wrap_in_nlip
+    from nlip_qavia.schema_registry import MESSAGE_SCHEMA_ID
     system.act_as(sender_id)
     fields = {}
     if nlip_wire_enabled():
@@ -196,8 +196,8 @@ async def wire_bytes(system, sender_id, secure):
 
 
 async def register_runtime_sender(system):
-    from src.mathsecnet.join_agent import generate_own_key, register_as_operator
-    from src.mathsecnet.security.signing import public_key_text
+    from nlip_qavia.join_agent import generate_own_key, register_as_operator
+    from nlip_qavia.security.signing import public_key_text
     private_key, key_path = generate_own_key(RUNTIME_SENDER_ID)
     public_key = public_key_text(private_key.public_key())
     register_as_operator(RUNTIME_SENDER_ID, public_key, 'auditor', None, system.control_token())
@@ -205,7 +205,7 @@ async def register_runtime_sender(system):
 
 
 async def identity_center_latency(system, public_key_hex, requests):
-    from src.mathsecnet.communication.nlip_client import request_service_ticket
+    from nlip_qavia.communication.nlip_client import request_service_ticket
     system.act_as(RUNTIME_SENDER_ID)
 
     async def issue_one():
@@ -213,7 +213,7 @@ async def identity_center_latency(system, public_key_hex, requests):
 
     async def register_one():
         async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.post(f'http://127.0.0.1:{IDENTITY_CENTER_PORT}/register', headers={'X-MathSecNet-Control': system.control_token()},
+            response = await client.post(f'http://127.0.0.1:{IDENTITY_CENTER_PORT}/register', headers={'X-QAVIA-Control': system.control_token()},
                                          json={'agent_id': RUNTIME_SENDER_ID, 'public_key': public_key_hex, 'role': 'auditor'})
             response.raise_for_status()
 
@@ -221,7 +221,7 @@ async def identity_center_latency(system, public_key_hex, requests):
 
 
 async def workflow_latency(runs, secure, adaptive):
-    from src.mathsecnet.cli import reset_services, run_solve
+    from nlip_qavia.cli import reset_services, run_solve
     samples = []
     exchanges = []
     for run in range(runs):

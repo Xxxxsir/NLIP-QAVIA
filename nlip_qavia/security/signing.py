@@ -21,8 +21,8 @@ class UnsupportedKeyAlgorithm(ValueError):
 
 
 def configured_key_algorithm():
-    """Algorithm for keys generated from now on (MATHSECNET_KEY_ALGORITHM); existing keys keep theirs."""
-    key_algorithm = os.environ.get('MATHSECNET_KEY_ALGORITHM', ED25519)
+    """Algorithm for keys generated from now on (QAVIA_KEY_ALGORITHM); existing keys keep theirs."""
+    key_algorithm = os.environ.get('QAVIA_KEY_ALGORITHM', ED25519)
     if key_algorithm not in KEY_ALGORITHMS:
         raise UnsupportedKeyAlgorithm(key_algorithm)
     return key_algorithm

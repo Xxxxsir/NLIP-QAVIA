@@ -2,12 +2,12 @@
 import os
 
 def llm_client_and_model():
-    """(AsyncOpenAI client, model name) from MATHSECNET_LLM_BASE_URL, MATHSECNET_LLM_API_KEY and MATHSECNET_LLM_MODEL."""
+    """(AsyncOpenAI client, model name) from QAVIA_LLM_BASE_URL, QAVIA_LLM_API_KEY and QAVIA_LLM_MODEL."""
     from openai import AsyncOpenAI
-    model_name=os.getenv('MATHSECNET_LLM_MODEL')
-    if not model_name:raise RuntimeError('live mode needs MATHSECNET_LLM_MODEL (and usually MATHSECNET_LLM_BASE_URL, MATHSECNET_LLM_API_KEY); set MATHSECNET_OFFLINE=1 to run without a model')
-    # Without MATHSECNET_LLM_BASE_URL the OpenAI client falls back to its own default endpoint.
-    client=AsyncOpenAI(base_url=os.getenv('MATHSECNET_LLM_BASE_URL'),api_key=os.getenv('MATHSECNET_LLM_API_KEY') or 'EMPTY')
+    model_name=os.getenv('QAVIA_LLM_MODEL')
+    if not model_name:raise RuntimeError('live mode needs QAVIA_LLM_MODEL (and usually QAVIA_LLM_BASE_URL, QAVIA_LLM_API_KEY); set QAVIA_OFFLINE=1 to run without a model')
+    # Without QAVIA_LLM_BASE_URL the OpenAI client falls back to its own default endpoint.
+    client=AsyncOpenAI(base_url=os.getenv('QAVIA_LLM_BASE_URL'),api_key=os.getenv('QAVIA_LLM_API_KEY') or 'EMPTY')
     return client,model_name
 
 def get_model():

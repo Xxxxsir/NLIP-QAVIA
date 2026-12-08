@@ -11,8 +11,8 @@ from cryptography.exceptions import InvalidSignature
 from .canonical import canonical
 from .identity import IDENTITY_CENTER_ID
 
-ROTATION_TYPE = 'mathsecnet-key-rotation-v1'
-KEY_STATUS_TYPE = 'mathsecnet-key-status-v1'
+ROTATION_TYPE = 'nlip-qavia-key-rotation-v1'
+KEY_STATUS_TYPE = 'nlip-qavia-key-status-v1'
 # A receiver asks the center for a newer key-status list at most this often.
 KEY_STATUS_REFRESH_SECONDS = 10
 

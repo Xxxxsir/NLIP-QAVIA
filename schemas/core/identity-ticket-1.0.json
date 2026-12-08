@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mathsecnet:core:identity-ticket:1.0",
+  "$id": "urn:nlip-qavia:core:identity-ticket:1.0",
   "title": "Identity-center service ticket (generic layer, identity/policy metadata)",
   "description": "Kerberos-inspired, holder-of-key ticket. The identity center signs the canonical JSON of every member except 'signature'. A receiver accepts it only if the center signature verifies with its pre-configured center key, issued_at <= now < expires_at, audience_id equals the envelope recipient_id, subject_id equals the envelope sender_id, and the center's key-status list (core:key-status) neither marks the subject revoked at this key_epoch nor names a later one; the envelope must then verify with subject_public_key. Tickets issued before key epochs existed omit key_epoch, which then counts as 0.",
   "type": "object",
@@ -18,20 +18,20 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "ticket_type": {"const": "mathsecnet-ticket-v1"},
-    "ticket_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"},
+    "ticket_type": {"const": "nlip-qavia-ticket-v1"},
+    "ticket_id": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/identifier"},
     "issuer_id": {"const": "identity-center"},
-    "subject_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
-    "subject_public_key": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/public_key"},
-    "key_epoch": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/key_epoch"},
+    "subject_id": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/agent_id"},
+    "subject_public_key": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/public_key"},
+    "key_epoch": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/key_epoch"},
     "role": {
       "description": "Role used by the receiver's authorization policy.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
-    "audience_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
-    "issued_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"},
-    "expires_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"},
-    "signature": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/signature"}
+    "audience_id": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/agent_id"},
+    "issued_at": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/unix_time"},
+    "expires_at": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/unix_time"},
+    "signature": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/signature"}
   }
 }

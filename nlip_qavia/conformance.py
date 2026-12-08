@@ -3,7 +3,7 @@
 A message vector is judged exactly as a secure /nlip receiver judges a request before role policy:
 the handler's NLIP unwrapping, then admit_secure_request, the function dispatch() calls.
 
-Command line: python -m src.mathsecnet.conformance [--vectors FILE] [--output FILE]
+Command line: python -m nlip_qavia.conformance [--vectors FILE] [--output FILE]
 """
 import argparse
 import contextlib
@@ -18,24 +18,24 @@ from .communication.nlip_wire import is_nlip_message, unwrap_structured_content
 from .security.canonical import canonical
 from .security.verify import admit_secure_request
 
-DEFAULT_VECTORS_PATH = pathlib.Path(__file__).resolve().parents[2] / 'conformance' / 'vectors-1.0.json'
-IMPLEMENTATION_NAME = 'reference (src/mathsecnet)'
+DEFAULT_VECTORS_PATH = pathlib.Path(__file__).resolve().parents[1] / 'conformance' / 'vectors-1.0.json'
+IMPLEMENTATION_NAME = 'reference (nlip_qavia)'
 
 
 @contextlib.contextmanager
 def trusting_identity_center(center_public_key_hex):
-    """Receivers read the identity-center key from MATHSECNET_IDENTITY_DIR; point it at the vectors' center key."""
-    previous_identity_dir = os.environ.get('MATHSECNET_IDENTITY_DIR')
+    """Receivers read the identity-center key from QAVIA_IDENTITY_DIR; point it at the vectors' center key."""
+    previous_identity_dir = os.environ.get('QAVIA_IDENTITY_DIR')
     with tempfile.TemporaryDirectory() as trust_dir:
         (pathlib.Path(trust_dir) / 'identity_center.pub').write_text(center_public_key_hex)
-        os.environ['MATHSECNET_IDENTITY_DIR'] = trust_dir
+        os.environ['QAVIA_IDENTITY_DIR'] = trust_dir
         try:
             yield
         finally:
             if previous_identity_dir is None:
-                del os.environ['MATHSECNET_IDENTITY_DIR']
+                del os.environ['QAVIA_IDENTITY_DIR']
             else:
-                os.environ['MATHSECNET_IDENTITY_DIR'] = previous_identity_dir
+                os.environ['QAVIA_IDENTITY_DIR'] = previous_identity_dir
 
 
 def judge_request_body(body, receiver_id, static_registry, replay_store, now):

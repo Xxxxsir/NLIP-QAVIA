@@ -1,4 +1,4 @@
-"""This agent's verdicts on the conformance vectors, judged by protocol.judge_request. Imports nothing from src/mathsecnet.
+"""This agent's verdicts on the conformance vectors, judged by protocol.judge_request. Imports nothing from nlip_qavia.
 
 Run from the repository root inside this directory's virtual environment:
   interop/sdk_agent/.venv/bin/python interop/sdk_agent/conformance.py --output output/conformance/sdk.json

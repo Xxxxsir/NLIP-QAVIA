@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mathsecnet:rsa:payloads:1.0",
+  "$id": "urn:nlip-qavia:rsa:payloads:1.0",
   "title": "Payloads of the RSA related-message cryptanalysis workflow (domain layer)",
   "description": "One definition per (message_type, operation). Payload objects are open: a minor version may add optional members and receivers MUST ignore members they do not understand. Affine relation m2 = a*m1 + b; RSA values that may exceed 2^53 travel as decimal strings.",
   "$defs": {
@@ -65,8 +65,8 @@
       "type": "object",
       "required": ["from", "to", "owner_version", "summary", "failure_evidence"],
       "properties": {
-        "from": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
-        "to": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+        "from": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/agent_id"},
+        "to": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/agent_id"},
         "owner_version": {"$ref": "#/$defs/owner_version"},
         "summary": {"$ref": "#/$defs/summary"},
         "failure_evidence": {"$ref": "#/$defs/failure_evidence"}
@@ -77,8 +77,8 @@
       "required": ["operation", "a", "b"],
       "properties": {
         "operation": {"const": "derive_polynomials"},
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"}
       }
     },
     "polynomial_gcd_request": {
@@ -86,8 +86,8 @@
       "required": ["operation", "a", "b", "polynomials"],
       "properties": {
         "operation": {"enum": ["evaluate_polynomials", "compute_polynomial_gcd"]},
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
         "polynomials": {"$ref": "#/$defs/polynomial_model"},
         "delegate": {
           "description": "Ask Number Theory to delegate the GCD to a separately authenticated Helper.",
@@ -100,9 +100,9 @@
       "required": ["operation", "candidate", "a", "b"],
       "properties": {
         "operation": {"const": "verify_plaintext"},
-        "candidate": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"},
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+        "candidate": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/decimal_string"},
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"}
       }
     },
     "request_handoff": {
@@ -130,9 +130,9 @@
       "required": ["operation", "a", "b", "delegation"],
       "properties": {
         "operation": {"const": "compute_polynomial_gcd"},
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "delegation": {"$ref": "urn:mathsecnet:core:delegation-credential:1.0"}
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "delegation": {"$ref": "urn:nlip-qavia:core:delegation-credential:1.0"}
       }
     },
     "delegated_gcd_result": {
@@ -140,10 +140,10 @@
       "required": ["operation", "a", "b", "delegation", "request_id", "result"],
       "properties": {
         "operation": {"const": "compute_polynomial_gcd"},
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "delegation": {"$ref": "urn:mathsecnet:core:delegation-credential:1.0"},
-        "request_id": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"},
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "delegation": {"$ref": "urn:nlip-qavia:core:delegation-credential:1.0"},
+        "request_id": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/identifier"},
         "result": {"$ref": "#/$defs/gcd_result"}
       }
     },
@@ -152,8 +152,8 @@
       "required": ["a", "b", "usable", "reason"],
       "properties": {
         "operation": {"const": "feedback"},
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
         "usable": {"type": "boolean"},
         "reason": {"type": "string"}
       }
@@ -163,18 +163,18 @@
       "type": "object",
       "required": ["a", "b", "usable", "reason"],
       "properties": {
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
         "usable": {"type": "boolean"},
         "reason": {"type": "string"},
         "degree": {"type": "integer", "minimum": 0},
         "coefficients": {
           "type": "array",
-          "items": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+          "items": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"}
         },
         "candidate_plaintext": {
           "anyOf": [
-            {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"},
+            {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/decimal_string"},
             {"type": "null"}
           ]
         }
@@ -183,7 +183,7 @@
       "then": {
         "required": ["candidate_plaintext"],
         "properties": {
-          "candidate_plaintext": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"}
+          "candidate_plaintext": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/decimal_string"}
         }
       }
     },
@@ -202,11 +202,11 @@
       "type": "object",
       "required": ["a", "b", "f1", "f2", "modulus"],
       "properties": {
-        "a": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
-        "b": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        "a": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
+        "b": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
         "f1": {"type": "string", "minLength": 1},
         "f2": {"type": "string", "minLength": 1},
-        "modulus": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"}
+        "modulus": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"}
       }
     },
     "owner_version": {"type": "integer", "minimum": 0},

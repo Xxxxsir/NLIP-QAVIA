@@ -13,12 +13,12 @@ import pathlib
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from src.mathsecnet.security.canonical import canonical, digest
+from nlip_qavia.security.canonical import canonical, digest
 
 VECTORS_PATH = pathlib.Path(__file__).resolve().parents[1] / 'conformance' / 'vectors-1.0.json'
-TEST_KEY_SEED_PREFIX = 'mathsecnet-conformance-test-only:'
+TEST_KEY_SEED_PREFIX = 'nlip-qavia-conformance-test-only:'
 NOW = 1796256000  # judging time of every message vector: 2026-12-03T00:00:00Z
-MESSAGE_SCHEMA = 'urn:mathsecnet:rsa:message:1.0'
+MESSAGE_SCHEMA = 'urn:nlip-qavia:rsa:message:1.0'
 STATIC_AGENTS = ['planner-agent', 'algebra-agent', 'number-theory-agent', 'verifier-agent']
 VERIFY_PAYLOAD = {'operation': 'verify_plaintext', 'candidate': '62831', 'a': 2, 'b': 3}
 
@@ -91,7 +91,7 @@ def envelope(sender_id, recipient_id, message_type, payload, message_id, message
 def ticket(subject_id, role, audience_id, ticket_id, signer='identity-center', **members):
     """Identity-center ticket valid at NOW; members add or override fields before signing."""
     document = {
-        'ticket_type': 'mathsecnet-ticket-v1',
+        'ticket_type': 'nlip-qavia-ticket-v1',
         'ticket_id': ticket_id,
         'issuer_id': 'identity-center',
         'subject_id': subject_id,
@@ -147,7 +147,7 @@ def message_vectors():
     add('ticket-sender', 'Runtime-registered sender proves its identity with a center-signed ticket for this receiver.',
         [in_nlip(signed(auditor_request('m-ticket', auditor_ticket('t-ticket')), 'ext-auditor'))], ['authenticated'])
     add('newer-minor-version', 'Same schema, newer minor version, with a payload member this receiver does not know.',
-        [in_nlip(signed(verify_request('m-minor', message_schema='urn:mathsecnet:rsa:message:1.7',
+        [in_nlip(signed(verify_request('m-minor', message_schema='urn:nlip-qavia:rsa:message:1.7',
                                        payload=dict(VERIFY_PAYLOAD, confidence_hint='high')), 'planner-agent'))],
         ['authenticated'])
     add('ext-members-in-code-point-order', 'Extension members whose names sort differently by case and punctuation.',
@@ -236,7 +236,7 @@ def message_vectors():
         [in_nlip(signed(auditor_request('m-ticket-string', 'ticket-for-ext-auditor'), 'ext-auditor'))],
         ['invalid_ticket'])
     add('ticket-unknown-type', 'Center-signed, but not a ticket type this receiver understands.',
-        [in_nlip(signed(auditor_request('m-ticket-type', auditor_ticket('t-type', ticket_type='mathsecnet-ticket-v2')),
+        [in_nlip(signed(auditor_request('m-ticket-type', auditor_ticket('t-type', ticket_type='nlip-qavia-ticket-v2')),
                         'ext-auditor'))], ['invalid_ticket'])
     add('ticket-expired', 'Ticket lifetime ended before now.',
         [in_nlip(signed(auditor_request('m-ticket-expired',
@@ -254,10 +254,10 @@ def message_vectors():
 
     # Schema (checked after authentication)
     add('unsupported-schema-version', 'Same schema name, unsupported major version.',
-        [in_nlip(signed(verify_request('m-major', message_schema='urn:mathsecnet:rsa:message:2.0'), 'planner-agent'))],
+        [in_nlip(signed(verify_request('m-major', message_schema='urn:nlip-qavia:rsa:message:2.0'), 'planner-agent'))],
         ['unsupported_schema_version'])
     add('unsupported-schema-name', 'A schema this receiver does not implement.',
-        [in_nlip(signed(verify_request('m-name', message_schema='urn:mathsecnet:commerce:message:1.0'),
+        [in_nlip(signed(verify_request('m-name', message_schema='urn:nlip-qavia:commerce:message:1.0'),
                         'planner-agent'))], ['unsupported_schema'])
     add('schema-id-not-a-string', 'message_schema must be a string.',
         [in_nlip(signed(verify_request('m-schema-number', message_schema=1), 'planner-agent'))], ['schema_invalid'])
@@ -290,7 +290,7 @@ def conformance_vectors():
     for name, document, canonical_text in CANONICAL_VECTORS:
         canonical_vectors.append({'name': name, 'document': document, 'canonical': canonical_text})
     return {
-        'vectors_format': 'mathsecnet-conformance-1.0',
+        'vectors_format': 'nlip-qavia-conformance-1.0',
         'specification': ['schemas/README.md', 'schemas/REASON_CODES.md'],
         'judging': ("Canonical vectors: the canonical JSON text of 'document' must equal 'canonical'. "
                     "Message vectors: a fresh secure receiver 'receiver_id' with an empty replay store judges the "

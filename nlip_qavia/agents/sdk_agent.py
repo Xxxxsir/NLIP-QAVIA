@@ -2,7 +2,7 @@
 import os
 
 async def reason(role,prompt):
-    if os.getenv('MATHSECNET_OFFLINE','0')=='1':
+    if os.getenv('QAVIA_OFFLINE','0')=='1':
         return '[deterministic offline mode: model invocation deliberately skipped]'
     from agents import Agent,Runner,OpenAIChatCompletionsModel, set_tracing_disabled
     from .sdk_config import llm_client_and_model

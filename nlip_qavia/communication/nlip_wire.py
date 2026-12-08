@@ -1,4 +1,4 @@
-"""ECMA-430 NLIP wire format for MathSecNet envelopes.
+"""ECMA-430 NLIP wire format for NLIP-QAVIA envelopes.
 
 A signed envelope travels unchanged as the content of an NLIP message with format=structured and
 subformat=JSON. The NLIP label repeats the envelope's message_schema for routing and logging only;
@@ -8,12 +8,12 @@ as its request: in secure mode its content is the signed reply envelope, in the 
 """
 import os
 
-RESULT_SCHEMA_ID = 'urn:mathsecnet:core:result:1.0'
+RESULT_SCHEMA_ID = 'urn:nlip-qavia:core:result:1.0'
 
 
 def nlip_wire_enabled():
-    """MATHSECNET_WIRE=nlip: send NLIP messages carrying v1 envelopes; otherwise send legacy bare envelopes."""
-    return os.getenv('MATHSECNET_WIRE') == 'nlip'
+    """QAVIA_WIRE=nlip: send NLIP messages carrying v1 envelopes; otherwise send legacy bare envelopes."""
+    return os.getenv('QAVIA_WIRE') == 'nlip'
 
 
 def is_nlip_message(body):

@@ -22,15 +22,15 @@ import tempfile
 
 from scripts.generate_conformance_vectors import (NOW, VERIFY_PAYLOAD, conformance_vectors, envelope, in_nlip, public_key_hex,
                                                   signed, ticket)
-from src.mathsecnet.conformance import run_vectors
-from src.mathsecnet.security.canonical import within_canonical_profile
+from nlip_qavia.conformance import run_vectors
+from nlip_qavia.security.canonical import within_canonical_profile
 
 REPOSITORY_ROOT = pathlib.Path(__file__).resolve().parents[1]
 SDK_AGENT_PYTHON = REPOSITORY_ROOT / 'interop' / 'sdk_agent' / '.venv' / 'bin' / 'python'
 AGENT_IDS = ['planner-agent', 'algebra-agent', 'number-theory-agent', 'verifier-agent', 'ext-auditor', 'ext-mallory', 'ghost-agent']
 STATIC_AGENT_IDS = ['planner-agent', 'algebra-agent', 'number-theory-agent', 'verifier-agent']
-SCHEMA_IDS = ['urn:mathsecnet:rsa:message:1.0', 'urn:mathsecnet:rsa:message:1.9', 'urn:mathsecnet:rsa:message:2.0',
-              'urn:mathsecnet:rsa:message:0.4', 'urn:mathsecnet:commerce:message:1.0', 'urn:mathsecnet:rsa:message', '', 7, None]
+SCHEMA_IDS = ['urn:nlip-qavia:rsa:message:1.0', 'urn:nlip-qavia:rsa:message:1.9', 'urn:nlip-qavia:rsa:message:2.0',
+              'urn:nlip-qavia:rsa:message:0.4', 'urn:nlip-qavia:commerce:message:1.0', 'urn:nlip-qavia:rsa:message', '', 7, None]
 MESSAGE_TYPES = ['consult', 'delegate', 'handoff', 'analysis_result', 'response', 'broadcast', 'Consult', '']
 ROLES = ['auditor', 'helper', 'planner', 'verifier', 'Auditor', 'root']
 TEXT_SAMPLES = ['62831', '0', '007', 'not-a-number', '', 'é ≡ ✓', '😀', 'tab\there', 'del\x7f', 'nul\x00', 'quote" back\\slash',
@@ -150,7 +150,7 @@ def mutate_ticket(rng, message):
         'subject_id': rng.choice(AGENT_IDS),
         'expires_at': NOW + rng.choice([-1, 0, 1, 300]),
         'issued_at': NOW + rng.choice([-30, 0, 1]),
-        'ticket_type': rng.choice(['mathsecnet-ticket-v1', 'mathsecnet-ticket-v2', '']),
+        'ticket_type': rng.choice(['nlip-qavia-ticket-v1', 'nlip-qavia-ticket-v2', '']),
         'subject_public_key': public_key_hex(rng.choice(AGENT_IDS)),
     }
     updated = dict(current)

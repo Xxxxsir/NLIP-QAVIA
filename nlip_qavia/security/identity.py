@@ -18,11 +18,11 @@ IDENTITY_CENTER_ID='identity-center'
 IDENTITY_CENTER_PORT=8090
 
 def identity_root():
-    return pathlib.Path(os.environ.get('MATHSECNET_IDENTITY_DIR','runtime/identities'))
+    return pathlib.Path(os.environ.get('QAVIA_IDENTITY_DIR','runtime/identities'))
 
 def provision(root=None):
     """Operator bootstrap. Does not rotate existing keys; each service receives only its own key path.
-    New keys use MATHSECNET_KEY_ALGORITHM (default ed25519; ml-dsa-65 is post-quantum)."""
+    New keys use QAVIA_KEY_ALGORITHM (default ed25519; ml-dsa-65 is post-quantum)."""
     root=pathlib.Path(root) if root else identity_root();root.mkdir(parents=True,exist_ok=True)
     public={}
     for agent in list(AGENTS)+[IDENTITY_CENTER_ID]:
@@ -39,9 +39,9 @@ def provision(root=None):
 
 def load_own_key(agent_id):
     """A service can only sign for its launch-time identity, never for an arbitrary sender."""
-    if agent_id != os.environ.get('MATHSECNET_AGENT_ID'):
+    if agent_id != os.environ.get('QAVIA_AGENT_ID'):
         raise PermissionError('this process does not own the claimed signing identity')
-    path=os.environ.get('MATHSECNET_AGENT_KEY_PATH')
+    path=os.environ.get('QAVIA_AGENT_KEY_PATH')
     if not path:raise RuntimeError('missing agent-owned key environment; use launch_agents')
     return load_private_key_file_bytes(pathlib.Path(path).read_bytes())
 

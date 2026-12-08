@@ -1,4 +1,4 @@
-"""Controlled local rogue sender. See python -m src.mathsecnet.cli attack."""
+"""Controlled local rogue sender. See python -m nlip_qavia.cli attack."""
 from ..communication.nlip_client import make_envelope
 
 def impersonate_number_theory():

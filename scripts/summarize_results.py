@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 from scripts.compare_conformance import DEFAULT_VECTORS_PATH, mismatches
-from src.mathsecnet.conformance import run_vectors
+from nlip_qavia.conformance import run_vectors
 
 RESULTS = pathlib.Path('results')
 SDK_AGENT_PYTHON = pathlib.Path('interop/sdk_agent/.venv/bin/python')
@@ -208,7 +208,7 @@ def conformance_section():
         subprocess.run([str(SDK_AGENT_PYTHON), 'interop/sdk_agent/conformance.py', '--output', str(verdicts_path)], check=True,
                        capture_output=True)
         sdk_mismatches = len(mismatches(vectors, json.loads(verdicts_path.read_text())))
-    rows = [['reference (src/mathsecnet)', f'{total - reference_mismatches}/{total}'],
+    rows = [['reference (nlip_qavia)', f'{total - reference_mismatches}/{total}'],
             ['independent SDK agent (nlip-sdk 0.1.3)', f'{total - sdk_mismatches}/{total}']]
     text = table(['implementation', 'conformance vectors matched'], rows)
     differential_path = RESULTS / 'differential.json'
@@ -333,7 +333,7 @@ def lifecycle_section():
 
 CODE_GROUPS = [
     ('JSON Schemas (core + rsa)', 'schemas', '*.json'),
-    ('reference implementation', 'src/mathsecnet', '*.py'),
+    ('reference implementation', 'nlip_qavia', '*.py'),
     ('independent SDK agent', 'interop/sdk_agent', '*.py'),
     ('tests', 'tests', '*.py'),
     ('evaluation and tooling scripts', 'scripts', '*.py'),
@@ -375,13 +375,13 @@ def main():
         '\n## 6. Code size\n', code_size_section(),
         '\n## Reproduce\n',
         '```bash\n'
-        'MATHSECNET_LLM_BASE_URL=... MATHSECNET_LLM_API_KEY=... MATHSECNET_LLM_MODEL=... .venv/bin/python -m scripts.live_evaluation  # see its --help\n'
+        'QAVIA_LLM_BASE_URL=... QAVIA_LLM_API_KEY=... QAVIA_LLM_MODEL=... .venv/bin/python -m scripts.live_evaluation  # see its --help\n'
         '.venv/bin/python -m scripts.differential_test\n'
         '.venv/bin/python -m scripts.attack_matrix\n'
         '.venv/bin/python -m scripts.bench\n'
         '.venv/bin/python -m scripts.bench_pq\n'
-        'MATHSECNET_OFFLINE=1 MATHSECNET_WIRE=nlip .venv/bin/python -m src.mathsecnet.launch_agents --mode secure &  # then:\n'
-        'MATHSECNET_OFFLINE=1 MATHSECNET_WIRE=nlip .venv/bin/python -m scripts.lifecycle_demo --output results/lifecycle.json\n'
+        'QAVIA_OFFLINE=1 QAVIA_WIRE=nlip .venv/bin/python -m nlip_qavia.launch_agents --mode secure &  # then:\n'
+        'QAVIA_OFFLINE=1 QAVIA_WIRE=nlip .venv/bin/python -m scripts.lifecycle_demo --output results/lifecycle.json\n'
         '.venv/bin/python -m scripts.summarize_results\n'
         '```\n',
     ]

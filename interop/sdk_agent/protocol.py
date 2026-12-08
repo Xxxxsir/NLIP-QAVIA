@@ -1,6 +1,6 @@
-"""MathSecNet message rules, implemented from schemas/ and their documented rules only.
+"""NLIP-QAVIA message rules, implemented from schemas/ and their documented rules only.
 
-This module deliberately shares no code with src/mathsecnet: Ed25519 comes from PyNaCl (libsodium),
+This module deliberately shares no code with nlip_qavia: Ed25519 comes from PyNaCl (libsodium),
 canonical JSON from jcs.py, and NLIP messages from the official nlip_sdk.
 """
 import hashlib
@@ -20,12 +20,12 @@ from referencing import Registry, Resource
 from jcs import OutsideCanonicalProfile, canonicalize
 
 SCHEMA_DIRECTORY = pathlib.Path(__file__).resolve().parents[2] / 'schemas'
-MESSAGE_SCHEMA = 'urn:mathsecnet:rsa:message:1.0'
-TASK_RESULT_SCHEMA = 'urn:mathsecnet:rsa:task-result:1.0'
-TICKET_CHALLENGE_SCHEMA = 'urn:mathsecnet:core:ticket-challenge:1.0'
-IDENTITY_TICKET_SCHEMA = 'urn:mathsecnet:core:identity-ticket:1.0'
-IDENTITY_TICKET_TYPE = 'mathsecnet-ticket-v1'
-CHALLENGE_PROOF_PREFIX = b'mathsecnet-ticket-challenge-v1\n'
+MESSAGE_SCHEMA = 'urn:nlip-qavia:rsa:message:1.0'
+TASK_RESULT_SCHEMA = 'urn:nlip-qavia:rsa:task-result:1.0'
+TICKET_CHALLENGE_SCHEMA = 'urn:nlip-qavia:core:ticket-challenge:1.0'
+IDENTITY_TICKET_SCHEMA = 'urn:nlip-qavia:core:identity-ticket:1.0'
+IDENTITY_TICKET_TYPE = 'nlip-qavia-ticket-v1'
+CHALLENGE_PROOF_PREFIX = b'nlip-qavia-ticket-challenge-v1\n'
 ENVELOPE_LIFETIME_SECONDS = 240
 
 

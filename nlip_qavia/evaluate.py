@@ -55,7 +55,7 @@ def main():
  targets={1:'output/scenario1_insecure.json',2:'output/scenario2_attack.json',3:'output/scenario3_secure.json',4:'output/scenario4_secure.json'}
  try:
   if a.suite:
-   if a.allow_offline or os.getenv('MATHSECNET_OFFLINE')=='1':raise ValueError('comparison requires live model calls')
+   if a.allow_offline or os.getenv('QAVIA_OFFLINE')=='1':raise ValueError('comparison requires live model calls')
    from .comparison import run_comparison
    result=run_comparison(a.strategies.split(','))
   elif a.scenario==2:

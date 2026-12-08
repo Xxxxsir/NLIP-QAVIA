@@ -1,14 +1,14 @@
 """Live-LLM evaluation: real model calls through the full system, real processes, signed NLIP messages.
 
 Each configuration starts its own services, runs its scenarios, and stops them:
-  main    every agent on MATHSECNET_LLM_MODEL, NLIP wire: insecure baseline (scenarios 1-2) and
+  main    every agent on QAVIA_LLM_MODEL, NLIP wire: insecure baseline (scenarios 1-2) and
           single-agent baseline; secure system (scenarios 3-4, Helper delegation, SDK auditor)
   legacy  secure scenario 3 over the legacy bare-envelope wire (compatibility)
   sweep   secure scenarios 3-4 with every agent on each model in --sweep-models
   mixed   secure scenarios 3-4 and delegation with each agent on a different model (--mixed-models)
 
 Services are started like launch_agents does, except that each agent process can get its own model.
-Needs MATHSECNET_LLM_BASE_URL, MATHSECNET_LLM_API_KEY and MATHSECNET_LLM_MODEL. One JSON line per run
+Needs QAVIA_LLM_BASE_URL, QAVIA_LLM_API_KEY and QAVIA_LLM_MODEL. One JSON line per run
 goes to <output-dir>/runs.jsonl as soon as the run finishes; raw outputs stay in <work-dir>.
 
 Run from the repository root:
@@ -28,10 +28,10 @@ import uuid
 
 import httpx
 
-from src.mathsecnet.comparison import total_tokens
-from src.mathsecnet.crypto.fixture import PUBLIC, check
-from src.mathsecnet.schema_registry import validate_message_schema
-from src.mathsecnet.security.identity import IDENTITY_CENTER_ID, IDENTITY_CENTER_PORT, PORTS, provision
+from nlip_qavia.comparison import total_tokens
+from nlip_qavia.crypto.fixture import PUBLIC, check
+from nlip_qavia.schema_registry import validate_message_schema
+from nlip_qavia.security.identity import IDENTITY_CENTER_ID, IDENTITY_CENTER_PORT, PORTS, provision
 
 REPOSITORY_ROOT = pathlib.Path(__file__).resolve().parents[1]
 PYTHON = sys.executable
@@ -44,13 +44,13 @@ ALL_AGENTS = list(PORTS) + [HELPER_ID]
 
 
 def system_environment(work_dir, wire, model_for_agent):
-    env = dict(os.environ, PYTHONPATH=str(REPOSITORY_ROOT), MATHSECNET_IDENTITY_DIR=str(work_dir / 'identities'),
-               MATHSECNET_BUDGET_DB=str(work_dir / 'model_budget.sqlite3'),
-               MATHSECNET_LLM_MODEL=model_for_agent['planner-agent'])
-    env.pop('MATHSECNET_OFFLINE', None)
-    env.pop('MATHSECNET_WIRE', None)
+    env = dict(os.environ, PYTHONPATH=str(REPOSITORY_ROOT), QAVIA_IDENTITY_DIR=str(work_dir / 'identities'),
+               QAVIA_BUDGET_DB=str(work_dir / 'model_budget.sqlite3'),
+               QAVIA_LLM_MODEL=model_for_agent['planner-agent'])
+    env.pop('QAVIA_OFFLINE', None)
+    env.pop('QAVIA_WIRE', None)
     if wire == 'nlip':
-        env['MATHSECNET_WIRE'] = 'nlip'
+        env['QAVIA_WIRE'] = 'nlip'
     return env
 
 
@@ -74,7 +74,7 @@ def start_system(work_dir, mode, wire, model_for_agent):
     control_token = uuid.uuid4().hex
     (identity_dir / 'control_token').write_text(control_token)
     base_env = system_environment(work_dir, wire, model_for_agent)
-    base_env['MATHSECNET_CONTROL_TOKEN'] = control_token
+    base_env['QAVIA_CONTROL_TOKEN'] = control_token
     log_dir = work_dir / 'logs'
     log_dir.mkdir(exist_ok=True)
     processes = []
@@ -84,17 +84,17 @@ def start_system(work_dir, mode, wire, model_for_agent):
         processes.append(subprocess.Popen(command, env=env, cwd=work_dir, stdout=log, stderr=log))
 
     for agent_id in PORTS:
-        env = dict(base_env, MATHSECNET_AGENT_ID=agent_id, MATHSECNET_LLM_MODEL=model_for_agent[agent_id],
-                   MATHSECNET_AGENT_KEY_PATH=str(identity_dir / (agent_id + '.key')))
-        spawn([PYTHON, '-m', 'src.mathsecnet.service', '--agent', agent_id, '--mode', mode], env, agent_id)
+        env = dict(base_env, QAVIA_AGENT_ID=agent_id, QAVIA_LLM_MODEL=model_for_agent[agent_id],
+                   QAVIA_AGENT_KEY_PATH=str(identity_dir / (agent_id + '.key')))
+        spawn([PYTHON, '-m', 'nlip_qavia.service', '--agent', agent_id, '--mode', mode], env, agent_id)
     wait_until_serving(list(PORTS.values()), processes)
     if mode == 'secure':
-        env = dict(base_env, MATHSECNET_AGENT_ID=IDENTITY_CENTER_ID,
-                   MATHSECNET_AGENT_KEY_PATH=str(identity_dir / (IDENTITY_CENTER_ID + '.key')))
-        spawn([PYTHON, '-m', 'src.mathsecnet.identity_center'], env, IDENTITY_CENTER_ID)
+        env = dict(base_env, QAVIA_AGENT_ID=IDENTITY_CENTER_ID,
+                   QAVIA_AGENT_KEY_PATH=str(identity_dir / (IDENTITY_CENTER_ID + '.key')))
+        spawn([PYTHON, '-m', 'nlip_qavia.identity_center'], env, IDENTITY_CENTER_ID)
         wait_until_serving([IDENTITY_CENTER_PORT], processes)
-        env = dict(base_env, MATHSECNET_LLM_MODEL=model_for_agent[HELPER_ID])
-        spawn([PYTHON, '-m', 'src.mathsecnet.join_agent', '--agent', HELPER_ID, '--role', 'helper', '--port', str(HELPER_PORT)],
+        env = dict(base_env, QAVIA_LLM_MODEL=model_for_agent[HELPER_ID])
+        spawn([PYTHON, '-m', 'nlip_qavia.join_agent', '--agent', HELPER_ID, '--role', 'helper', '--port', str(HELPER_PORT)],
               env, HELPER_ID)
         wait_until_serving([HELPER_PORT], processes)
     return processes, base_env
@@ -207,10 +207,10 @@ class LiveRun:
         print(f'[{self.config}] {scenario} #{repeat}: {summary}', flush=True)
 
     def cli(self, *arguments):
-        return run_command([PYTHON, '-m', 'src.mathsecnet.cli', *arguments], self.env, self.work_dir)
+        return run_command([PYTHON, '-m', 'nlip_qavia.cli', *arguments], self.env, self.work_dir)
 
     def evaluate(self, *arguments):
-        exit_code, seconds, error = run_command([PYTHON, '-m', 'src.mathsecnet.evaluate', *arguments], self.env, self.work_dir)
+        exit_code, seconds, error = run_command([PYTHON, '-m', 'nlip_qavia.evaluate', *arguments], self.env, self.work_dir)
         return exit_code == 0
 
     def solve(self, scenario, repeat, solve_arguments, evaluate_scenario=None, extra_evaluate_arguments=()):
@@ -244,7 +244,7 @@ class LiveRun:
         identity_dir = self.work_dir / 'identities'
         # Start from an empty Verifier audit log so the counts below cover this run only.
         httpx.post(f'http://127.0.0.1:{VERIFIER_PORT}/reset', timeout=10,
-                   headers={'X-MathSecNet-Control': self.env['MATHSECNET_CONTROL_TOKEN']}).raise_for_status()
+                   headers={'X-QAVIA-Control': self.env['QAVIA_CONTROL_TOKEN']}).raise_for_status()
         exit_code, seconds, error = run_command(
             [str(SDK_PYTHON), str(REPOSITORY_ROOT / 'interop' / 'sdk_agent' / 'auditor.py'), '--task-result', str(task_result_path),
              '--public-params', str(public_params), '--trust-registry', str(identity_dir / 'public_registry.json'),
@@ -332,9 +332,9 @@ def main():
     parser.add_argument('--output-dir', default='results/live')
     parser.add_argument('--work-dir', default='output/live')
     args = parser.parse_args()
-    main_model = os.environ.get('MATHSECNET_LLM_MODEL')
+    main_model = os.environ.get('QAVIA_LLM_MODEL')
     if not main_model:
-        raise SystemExit('set MATHSECNET_LLM_MODEL, MATHSECNET_LLM_BASE_URL and MATHSECNET_LLM_API_KEY')
+        raise SystemExit('set QAVIA_LLM_MODEL, QAVIA_LLM_BASE_URL and QAVIA_LLM_API_KEY')
     output_dir = pathlib.Path(args.output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     runs_file = output_dir / 'runs.jsonl'

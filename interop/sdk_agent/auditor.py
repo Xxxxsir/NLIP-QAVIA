@@ -1,6 +1,6 @@
-"""Third-party auditor agent built on the official NLIP SDK (nlip_sdk). Imports nothing from src/mathsecnet.
+"""Third-party auditor agent built on the official NLIP SDK (nlip_sdk). Imports nothing from nlip_qavia.
 
-It joins a running MathSecNet at runtime, obtains an identity-center ticket by proving possession of
+It joins a running NLIP-QAVIA at runtime, obtains an identity-center ticket by proving possession of
 its own key, asks the reference Verifier over NLIP to check the Planner's published result, verifies
 the signed reply, and recomputes the RSA equations itself to confirm it interpreted the reply
 correctly. It then sends three messages the reference agents must reject with specific reason codes.
@@ -32,12 +32,12 @@ AGENT_ENDPOINTS = {
     'number-theory-agent': 'http://127.0.0.1:8102/nlip',
     'verifier-agent': 'http://127.0.0.1:8103/nlip',
 }
-VERIFICATION_RESULT_SCHEMA = 'urn:mathsecnet:rsa:payloads:1.0#/$defs/verification_result'
+VERIFICATION_RESULT_SCHEMA = 'urn:nlip-qavia:rsa:payloads:1.0#/$defs/verification_result'
 
 
 def register_as_operator(admin_token, auditor_public_key_hex):
     """Operator step, simulated here: an administrator registers the auditor's key with a least-privilege role."""
-    response = httpx.post(IDENTITY_CENTER_URL + '/register', headers={'X-MathSecNet-Control': admin_token},
+    response = httpx.post(IDENTITY_CENTER_URL + '/register', headers={'X-QAVIA-Control': admin_token},
                           json={'agent_id': AUDITOR_ID, 'public_key': auditor_public_key_hex, 'role': 'auditor'})
     response.raise_for_status()
 
@@ -114,7 +114,7 @@ def load_trusted_keys(trust_registry_path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Official-NLIP-SDK auditor for a running MathSecNet.')
+    parser = argparse.ArgumentParser(description='Official-NLIP-SDK auditor for a running NLIP-QAVIA.')
     parser.add_argument('--task-result', required=True, help="the Planner's final JSON result to audit")
     parser.add_argument('--public-params', required=True, help='published RSA parameters: JSON with N, e, c1, c2')
     parser.add_argument('--trust-registry', required=True, help='public keys of the statically registered agents')

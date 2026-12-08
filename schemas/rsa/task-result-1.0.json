@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mathsecnet:rsa:task-result:1.0",
+  "$id": "urn:nlip-qavia:rsa:task-result:1.0",
   "title": "Planner's final RSA recovery result (domain layer)",
   "description": "Machine-readable task result. VERIFIED requires the recovered plaintext, the relation it was checked with, and the independent verifier's checks. Message-id lists are provenance pointing at authenticated NLIP exchanges. Other members (traces, usage) stay open.",
   "type": "object",
@@ -8,7 +8,7 @@
   "properties": {
     "task_id": {"const": "rsa-recovery"},
     "status": {"enum": ["VERIFIED", "INCOMPLETE"]},
-    "recovered_plaintext": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/decimal_string"},
+    "recovered_plaintext": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/decimal_string"},
     "affine_relation": {"$ref": "#/$defs/relation"},
     "selected_relation": {"$ref": "#/$defs/relation"},
     "verification": {
@@ -38,13 +38,13 @@
     "integer_value": {
       "description": "Integer, or the same value as a decimal string (the published challenge's format).",
       "anyOf": [
-        {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/safe_integer"},
+        {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/safe_integer"},
         {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)$"}
       ]
     },
     "message_ids": {
       "type": "array",
-      "items": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/identifier"}
+      "items": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/identifier"}
     }
   }
 }

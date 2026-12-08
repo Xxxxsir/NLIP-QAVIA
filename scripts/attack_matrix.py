@@ -22,16 +22,16 @@ import uuid
 import httpx
 
 from scripts.bench import LocalSystem
-from src.mathsecnet.communication.nlip_wire import is_nlip_message, unwrap_structured_content, wrap_in_nlip
-from src.mathsecnet.crypto.fixture import PUBLIC
-from src.mathsecnet.crypto.math_tools import model
-from src.mathsecnet.schema_registry import MESSAGE_SCHEMA_ID
-from src.mathsecnet.security.canonical import canonical
-from src.mathsecnet.security.identity import PORTS
-from src.mathsecnet.security.key_lifecycle import rotation_signing_bytes
-from src.mathsecnet.security.signing import (ED25519, ML_DSA_65, configured_key_algorithm, generate_private_key,
+from nlip_qavia.communication.nlip_wire import is_nlip_message, unwrap_structured_content, wrap_in_nlip
+from nlip_qavia.crypto.fixture import PUBLIC
+from nlip_qavia.crypto.math_tools import model
+from nlip_qavia.schema_registry import MESSAGE_SCHEMA_ID
+from nlip_qavia.security.canonical import canonical
+from nlip_qavia.security.identity import PORTS
+from nlip_qavia.security.key_lifecycle import rotation_signing_bytes
+from nlip_qavia.security.signing import (ED25519, ML_DSA_65, configured_key_algorithm, generate_private_key,
                                              load_private_key_file_bytes, public_key_text)
-from src.mathsecnet.security.ticket import TICKET_TYPE, challenge_signing_bytes
+from nlip_qavia.security.ticket import TICKET_TYPE, challenge_signing_bytes
 
 IDENTITY_CENTER_URL = 'http://127.0.0.1:8090'
 RELATION = PUBLIC['candidate_relations'][-1]
@@ -77,7 +77,7 @@ class Attacker:
             self.runtime_keys[agent_id] = generate_private_key(key_algorithm or configured_key_algorithm())
             if self.secure:
                 public_key = public_key_text(self.runtime_keys[agent_id].public_key())
-                response = httpx.post(IDENTITY_CENTER_URL + '/register', headers={'X-MathSecNet-Control': self.system.control_token()},
+                response = httpx.post(IDENTITY_CENTER_URL + '/register', headers={'X-QAVIA-Control': self.system.control_token()},
                                       json={'agent_id': agent_id, 'public_key': public_key, 'role': role})
                 response.raise_for_status()
         return self.runtime_keys[agent_id]
@@ -96,7 +96,7 @@ class Attacker:
     def revoke(self, agent_id):
         """The operator revokes the agent (secure system only; the baseline has no identity center)."""
         if self.secure:
-            response = httpx.post(IDENTITY_CENTER_URL + '/revoke', headers={'X-MathSecNet-Control': self.system.control_token()},
+            response = httpx.post(IDENTITY_CENTER_URL + '/revoke', headers={'X-QAVIA-Control': self.system.control_token()},
                                   json={'agent_id': agent_id})
             response.raise_for_status()
 
@@ -193,7 +193,7 @@ def forged_handoff(attacker):
 
 
 def replayed_handoff(attacker):
-    from src.mathsecnet.cli import run_solve
+    from nlip_qavia.cli import run_solve
     solved = asyncio.run(run_solve(attacker.secure, True))
     accepted_handoffs = []
     for event in solved['nlip_messages']:
@@ -239,7 +239,7 @@ def ticket_for_provisioned_identity(attacker):
 def helper_with_self_made_delegation(attacker):
     helper_key = attacker.runtime_identity('rogue-helper', 'helper')
     now = int(time.time())
-    self_made_credential = sign({'credential_type': 'mathsecnet-delegation-v1', 'credential_id': uuid.uuid4().hex,
+    self_made_credential = sign({'credential_type': 'nlip-qavia-delegation-v1', 'credential_id': uuid.uuid4().hex,
                                  'issuer_id': 'number-theory-agent', 'subject_id': 'rogue-helper', 'audience_id': 'number-theory-agent',
                                  'task_id': 'rsa-recovery', 'run_id': 'attacker-run', 'operation': 'compute_polynomial_gcd',
                                  'issued_at': now, 'expires_at': now + 240}, helper_key)
@@ -257,7 +257,7 @@ def malformed_payload(attacker):
 
 def unsupported_major_version(attacker):
     captured = attacker.captured_planner_message()
-    captured['message_schema'] = 'urn:mathsecnet:rsa:message:2.0'
+    captured['message_schema'] = 'urn:nlip-qavia:rsa:message:2.0'
     return deliver(sign(captured, attacker.planner_key))
 
 
@@ -352,7 +352,7 @@ SYSTEMS = [('insecure', 'insecure', ED25519), ('secure', 'secure', ED25519), ('s
 
 
 def run_attacks(system):
-    from src.mathsecnet.cli import reset_services
+    from nlip_qavia.cli import reset_services
     attacker = Attacker(system)
     outcomes = {}
     for attack, description, expected_reason in ATTACKS:

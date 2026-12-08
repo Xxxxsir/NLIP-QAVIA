@@ -8,7 +8,7 @@ from ..schema_registry import MESSAGE_SCHEMA_ID,validate_message_schema
 from .nlip_wire import nlip_wire_enabled,unwrap_structured_content,wrap_in_nlip
 from ..agents.budget import RUN_ID
 from ..security.verify import validate_nlip_envelope
-TRACE=contextvars.ContextVar('mathsecnet_trace',default=None)
+TRACE=contextvars.ContextVar('qavia_trace',default=None)
 REPLIES=set()
 
 def make_envelope(sender,recipient,kind,payload,sign=True,task_id='rsa-recovery',**fields):

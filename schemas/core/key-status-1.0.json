@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mathsecnet:core:key-status:1.0",
+  "$id": "urn:nlip-qavia:core:key-status:1.0",
   "title": "Identity-center key-status list (generic layer, identity metadata)",
   "description": "Current key epoch and revocation flag of every runtime-registered agent, signed by the identity center over the canonical JSON of every member except 'signature' (GET /key-status). Anyone may relay it. A receiver keeps the list with the highest serial whose signature verifies, and rejects a ticket whose subject is revoked at an epoch not lower than the ticket's key_epoch (ticket_revoked) or whose key_epoch is lower than the listed one (ticket_key_superseded).",
   "type": "object",
   "required": ["status_type", "issuer_id", "serial", "issued_at", "agents", "signature"],
   "additionalProperties": false,
   "properties": {
-    "status_type": {"const": "mathsecnet-key-status-v1"},
+    "status_type": {"const": "nlip-qavia-key-status-v1"},
     "issuer_id": {"const": "identity-center"},
     "serial": {
       "description": "Grows with every registration, rotation or revocation; an older list never replaces a newer one.",
@@ -15,20 +15,20 @@
       "minimum": 0,
       "maximum": 9007199254740991
     },
-    "issued_at": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/unix_time"},
+    "issued_at": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/unix_time"},
     "agents": {
       "type": "object",
-      "propertyNames": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/agent_id"},
+      "propertyNames": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/agent_id"},
       "additionalProperties": {
         "type": "object",
         "required": ["key_epoch", "revoked"],
         "additionalProperties": false,
         "properties": {
-          "key_epoch": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/key_epoch"},
+          "key_epoch": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/key_epoch"},
           "revoked": {"type": "boolean"}
         }
       }
     },
-    "signature": {"$ref": "urn:mathsecnet:core:common:1.0#/$defs/signature"}
+    "signature": {"$ref": "urn:nlip-qavia:core:common:1.0#/$defs/signature"}
   }
 }

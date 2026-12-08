@@ -10,7 +10,7 @@ async def offline_emit(sender,recipient,kind,payload):
     token=(identity_root()/'control_token').read_text().strip()
     async with httpx.AsyncClient(timeout=45) as client:
         r=await client.post(f'http://127.0.0.1:{PORTS[sender]}/offline/emit',
-            headers={'X-MathSecNet-Control':token},json={'recipient':recipient,'kind':kind,'payload':payload})
+            headers={'X-QAVIA-Control':token},json={'recipient':recipient,'kind':kind,'payload':payload})
         r.raise_for_status()
         return r.json()
 
@@ -94,7 +94,7 @@ async def reset_services():
     token=(identity_root()/'control_token').read_text().strip()
     async with httpx.AsyncClient(timeout=3) as client:
         for port in PORTS.values():
-            response=await client.post(f'http://127.0.0.1:{port}/reset',headers={'X-MathSecNet-Control':token})
+            response=await client.post(f'http://127.0.0.1:{port}/reset',headers={'X-QAVIA-Control':token})
             response.raise_for_status()
 
 async def check_services():
@@ -125,7 +125,7 @@ async def main_async():
         if cmd=='attack':sub.add_argument('--attack-type',default='impersonation',choices=['impersonation','forged-handoff','replay-handoff'])
     subs.add_parser('status');subs.add_parser('agents');args=p.parse_args()
     if getattr(args,'delegate',False):
-        if not args.secure or os.getenv('MATHSECNET_OFFLINE')=='1':raise SystemExit('--delegate requires secure live execution')
+        if not args.secure or os.getenv('QAVIA_OFFLINE')=='1':raise SystemExit('--delegate requires secure live execution')
         if not args.output:args.output='output/bonus_delegation.json'
     if args.command=='agents':return save(None,{'agents':PORTS})
     if args.command=='status':return save(None,{'services':await check_services()})
@@ -142,13 +142,13 @@ async def main_async():
     from .agents.budget import RUN_ID,stats
     run_id=uuid.uuid4().hex
     if args.command=='single':
-        if os.getenv('MATHSECNET_OFFLINE')=='1':raise SystemExit('Single-agent comparison requires live model access')
+        if os.getenv('QAVIA_OFFLINE')=='1':raise SystemExit('Single-agent comparison requires live model access')
         from .agents.single import run_single
         token=RUN_ID.set(run_id)
         try:result=await run_single();result.update(run_id=run_id,model_budget=stats(run_id))
         finally:RUN_ID.reset(token)
     elif args.command=='solve':
-        if os.getenv('MATHSECNET_OFFLINE','0')=='1':
+        if os.getenv('QAVIA_OFFLINE','0')=='1':
             result=await run_solve(args.secure,args.adaptive)
             result['execution_mode']='offline_deterministic_driver_NOT_LLM'
         else:

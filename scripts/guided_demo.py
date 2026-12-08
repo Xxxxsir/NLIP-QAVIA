@@ -25,12 +25,12 @@ from scripts.attack_matrix import (ATTACKS, IDENTITY_CENTER_URL, VERIFY_PAYLOAD,
                                    stolen_ticket, tampered_payload, ticket_for_another_agent, unknown_sender)
 from scripts.bench import HELPER_PORT, IDENTITY_CENTER_PORT, SERVICE_PORTS, LocalSystem
 from scripts.lifecycle_demo import run_lifecycle
-from src.mathsecnet.cli import reset_services
-from src.mathsecnet.communication.nlip_client import send_raw
-from src.mathsecnet.security.canonical import digest
-from src.mathsecnet.security.identity import identity_center_public_key
-from src.mathsecnet.security.signing import ED25519, generate_private_key, public_key_text
-from src.mathsecnet.security.ticket import challenge_signing_bytes, validate_ticket
+from nlip_qavia.cli import reset_services
+from nlip_qavia.communication.nlip_client import send_raw
+from nlip_qavia.security.canonical import digest
+from nlip_qavia.security.identity import identity_center_public_key
+from nlip_qavia.security.signing import ED25519, generate_private_key, public_key_text
+from nlip_qavia.security.ticket import challenge_signing_bytes, validate_ticket
 
 # (name used in the paper's Table 1, attack from the attack matrix)
 DEMO_ATTACKS = [
@@ -124,7 +124,7 @@ def show_runtime_join(system):
     print(f'     agent id {JOINING_AGENT_ID}, Ed25519 public key {shorten(public_key)}')
 
     step(2, 'The operator registers the public key and the role "auditor" at the identity center.')
-    registration = httpx.post(IDENTITY_CENTER_URL + '/register', headers={'X-MathSecNet-Control': system.control_token()},
+    registration = httpx.post(IDENTITY_CENTER_URL + '/register', headers={'X-QAVIA-Control': system.control_token()},
                               json={'agent_id': JOINING_AGENT_ID, 'public_key': public_key, 'role': 'auditor'})
     registration.raise_for_status()
     registration = registration.json()

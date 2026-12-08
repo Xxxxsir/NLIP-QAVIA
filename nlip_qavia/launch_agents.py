@@ -26,20 +26,20 @@ def main():
  procs=[];joined=[]
  try:
   for name in PORTS:
-   env=os.environ.copy();env.update(MATHSECNET_AGENT_ID=name,MATHSECNET_AGENT_KEY_PATH=str(root/(name+'.key')),MATHSECNET_IDENTITY_DIR=str(root),MATHSECNET_CONTROL_TOKEN=token)
-   procs.append(subprocess.Popen([sys.executable,'-m','src.mathsecnet.service','--agent',name,'--mode',args.mode],env=env))
+   env=os.environ.copy();env.update(QAVIA_AGENT_ID=name,QAVIA_AGENT_KEY_PATH=str(root/(name+'.key')),QAVIA_IDENTITY_DIR=str(root),QAVIA_CONTROL_TOKEN=token)
+   procs.append(subprocess.Popen([sys.executable,'-m','nlip_qavia.service','--agent',name,'--mode',args.mode],env=env))
   serving_ports=list(PORTS.values())
   if args.mode=='secure':
    # Ticket issuer for agents registered at runtime; holds only the center signing key.
-   env=os.environ.copy();env.update(MATHSECNET_AGENT_ID=IDENTITY_CENTER_ID,MATHSECNET_AGENT_KEY_PATH=str(root/(IDENTITY_CENTER_ID+'.key')),MATHSECNET_IDENTITY_DIR=str(root),MATHSECNET_CONTROL_TOKEN=token)
-   procs.append(subprocess.Popen([sys.executable,'-m','src.mathsecnet.identity_center'],env=env))
+   env=os.environ.copy();env.update(QAVIA_AGENT_ID=IDENTITY_CENTER_ID,QAVIA_AGENT_KEY_PATH=str(root/(IDENTITY_CENTER_ID+'.key')),QAVIA_IDENTITY_DIR=str(root),QAVIA_CONTROL_TOKEN=token)
+   procs.append(subprocess.Popen([sys.executable,'-m','nlip_qavia.identity_center'],env=env))
    serving_ports.append(IDENTITY_CENTER_PORT)
   wait_until_serving(serving_ports,procs)
   if args.mode=='secure':
    # New agents join only once the provisioned agents and the identity center are already serving.
    for name,join_plan in RUNTIME_JOINS.items():
-    env=os.environ.copy();env.update(MATHSECNET_IDENTITY_DIR=str(root),MATHSECNET_CONTROL_TOKEN=token)
-    joined.append(subprocess.Popen([sys.executable,'-m','src.mathsecnet.join_agent','--agent',name,'--role',join_plan['role'],'--port',str(join_plan['port'])],env=env))
+    env=os.environ.copy();env.update(QAVIA_IDENTITY_DIR=str(root),QAVIA_CONTROL_TOKEN=token)
+    joined.append(subprocess.Popen([sys.executable,'-m','nlip_qavia.join_agent','--agent',name,'--role',join_plan['role'],'--port',str(join_plan['port'])],env=env))
     wait_until_serving([join_plan['port']],procs+joined)
   print(f'Launched {len(PORTS)} agent services with distinct signing keys; Ctrl+C to stop',flush=True)
   while True:

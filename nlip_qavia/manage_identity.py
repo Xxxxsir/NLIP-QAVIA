@@ -8,8 +8,8 @@
           already holds once they refresh the center's key-status list. Joining again with join_agent (a new
           key) recovers the identity under the same id.
 
-  python -m src.mathsecnet.manage_identity rotate --agent helper-agent --key-algorithm ml-dsa-65
-  python -m src.mathsecnet.manage_identity revoke --agent helper-agent
+  python -m nlip_qavia.manage_identity rotate --agent helper-agent --key-algorithm ml-dsa-65
+  python -m nlip_qavia.manage_identity revoke --agent helper-agent
 """
 import argparse
 import os
@@ -53,7 +53,7 @@ def rotate_own_key(agent_id, new_key_algorithm):
 
 
 def revoke_as_operator(agent_id, control_token):
-    response = httpx.post(CENTER_URL + '/revoke', headers={'X-MathSecNet-Control': control_token},
+    response = httpx.post(CENTER_URL + '/revoke', headers={'X-QAVIA-Control': control_token},
                           json={'agent_id': agent_id})
     response.raise_for_status()
 
@@ -64,7 +64,7 @@ def main():
     rotate_parser = commands.add_parser('rotate', help='the agent replaces its own key')
     rotate_parser.add_argument('--agent', required=True)
     rotate_parser.add_argument('--key-algorithm', choices=KEY_ALGORITHMS, default=None,
-                               help='algorithm of the new key (default: MATHSECNET_KEY_ALGORITHM, else ed25519)')
+                               help='algorithm of the new key (default: QAVIA_KEY_ALGORITHM, else ed25519)')
     revoke_parser = commands.add_parser('revoke', help='the operator revokes an agent')
     revoke_parser.add_argument('--agent', required=True)
     args = parser.parse_args()

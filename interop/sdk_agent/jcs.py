@@ -1,4 +1,4 @@
-"""Canonical JSON: the JCS-style profile that MathSecNet signatures cover.
+"""Canonical JSON: the JCS-style profile that NLIP-QAVIA signatures cover.
 
 Written from the profile in schemas/README.md, not from the reference implementation:
 object members sorted by key, no insignificant whitespace, every character outside printable

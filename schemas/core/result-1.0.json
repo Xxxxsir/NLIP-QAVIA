@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mathsecnet:core:result:1.0",
+  "$id": "urn:nlip-qavia:core:result:1.0",
   "title": "Outcome of handling a request (generic layer)",
   "description": "Payload of every 'response' message. accepted=false makes it an error. 'reason' starts with a stable machine-readable code (see REASON_CODES.md), optionally followed by ': ' and free text. Remaining members are application results and stay open.",
   "type": "object",

@@ -23,7 +23,7 @@ def issue_delegation(helper_id, task_id, run_id, operation=OPERATION, *, now=Non
         raise ValueError('invalid_delegation_lifetime')
     now = int(time.time()) if now is None else now
     credential = {
-        'credential_type': 'mathsecnet-delegation-v1', 'credential_id': uuid.uuid4().hex,
+        'credential_type': 'nlip-qavia-delegation-v1', 'credential_id': uuid.uuid4().hex,
         'issuer_id': issuer, 'subject_id': helper_id, 'audience_id': issuer,
         'task_id': task_id, 'run_id': run_id, 'operation': operation,
         'issued_at': now, 'expires_at': now + lifetime,
@@ -45,7 +45,7 @@ def validate_delegation(credential, registry, helper_id, task_id, run_id, operat
         registry[issuer].verify(bytes.fromhex(credential.get('signature', '')), canonical(credential))
     except (TypeError, ValueError, InvalidSignature):
         return False, 'invalid_delegation_signature'
-    if credential.get('credential_type') != 'mathsecnet-delegation-v1' or not isinstance(credential.get('credential_id'), str) or not credential['credential_id']:
+    if credential.get('credential_type') != 'nlip-qavia-delegation-v1' or not isinstance(credential.get('credential_id'), str) or not credential['credential_id']:
         return False, 'invalid_delegation'
     # The Helper joins at runtime, so its authority comes from DELEGATION_AUTHORITY, not the static identity table.
     if credential.get('subject_id') != helper_id or (issuer, helper_id, OPERATION) not in DELEGATION_AUTHORITY:

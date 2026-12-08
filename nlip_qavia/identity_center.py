@@ -25,8 +25,8 @@ KNOWN_ROLES = set(AGENTS.values()) | RUNTIME_ONLY_ROLES
 
 
 def require_control_token(request):
-    control_token = os.getenv('MATHSECNET_CONTROL_TOKEN', 'disabled')
-    if not hmac.compare_digest(request.headers.get('X-MathSecNet-Control', ''), control_token):
+    control_token = os.getenv('QAVIA_CONTROL_TOKEN', 'disabled')
+    if not hmac.compare_digest(request.headers.get('X-QAVIA-Control', ''), control_token):
         raise HTTPException(403, 'control token required')
 
 
@@ -40,7 +40,7 @@ def load_registered_public_key(public_key_text):
 
 
 def app_for_identity_center():
-    app = FastAPI(title='MathSecNet identity center')
+    app = FastAPI(title='NLIP-QAVIA identity center')
     center_private_key = load_own_key(IDENTITY_CENTER_ID)
     # agent_id -> {'public_key': key text, 'role': role, 'port': int or None, 'key_epoch': int, 'revoked': bool}
     registered_agents = {}

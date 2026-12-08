@@ -1,6 +1,6 @@
 """Load the JSON Schemas in schemas/ and validate documents and versioned (v1) messages against them.
 
-Command line: python -m src.mathsecnet.schema_registry FILE [--schema SCHEMA_ID]
+Command line: python -m nlip_qavia.schema_registry FILE [--schema SCHEMA_ID]
 """
 import argparse
 import json
@@ -11,8 +11,8 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
 from referencing import Registry, Resource
 
-SCHEMA_DIR = pathlib.Path(__file__).resolve().parents[2] / 'schemas'
-MESSAGE_SCHEMA_ID = 'urn:mathsecnet:rsa:message:1.0'
+SCHEMA_DIR = pathlib.Path(__file__).resolve().parents[1] / 'schemas'
+MESSAGE_SCHEMA_ID = 'urn:nlip-qavia:rsa:message:1.0'
 
 
 def load_schema_registry():
@@ -53,7 +53,7 @@ def validate_message_schema(envelope):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Validate a JSON document against the MathSecNet schemas.')
+    parser = argparse.ArgumentParser(description='Validate a JSON document against the NLIP-QAVIA schemas.')
     parser.add_argument('document', help='path to a JSON file')
     parser.add_argument('--schema', help="schema id; default: the message schema named in the document's message_schema")
     args = parser.parse_args()

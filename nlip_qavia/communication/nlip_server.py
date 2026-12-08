@@ -18,7 +18,7 @@ from ..agents.budget import RUN_ID,stats
 
 def app_for(agent_id,secure=False,dynamic_role=None):
 
-    app=FastAPI(title='MathSecNet '+agent_id)
+    app=FastAPI(title='NLIP-QAVIA '+agent_id)
     # A runtime-joined agent is absent from the static table; its role is the one the operator registered.
     role=AGENTS[agent_id] if agent_id in AGENTS else dynamic_role
     seen=set()
@@ -31,11 +31,11 @@ def app_for(agent_id,secure=False,dynamic_role=None):
 
     state={'owner':'algebra-agent','version':0,'handoff_ids':set(),'trusted_candidate':None};audit=[]
     @app.get('/health')
-    async def health():return {'agent':agent_id,'role':role,'secure':secure,'ok':True,'offline':os.getenv('MATHSECNET_OFFLINE')=='1'}
+    async def health():return {'agent':agent_id,'role':role,'secure':secure,'ok':True,'offline':os.getenv('QAVIA_OFFLINE')=='1'}
     @app.post('/solve')
     async def solve(request:Request):
         if role!='planner':raise HTTPException(400,'only_planner_can_solve')
-        if os.getenv('MATHSECNET_OFFLINE')=='1':raise HTTPException(400,'offline_driver_must_use_cli')
+        if os.getenv('QAVIA_OFFLINE')=='1':raise HTTPException(400,'offline_driver_must_use_cli')
         from ..agents.planner import run_planner
         data=await request.json()
         delegated=bool(data.get('delegate'))
@@ -53,14 +53,14 @@ def app_for(agent_id,secure=False,dynamic_role=None):
         finally:RUN_ID.reset(token)
     @app.post('/offline/emit')
     async def offline_emit(request:Request):
-        if os.getenv('MATHSECNET_OFFLINE')!='1':raise HTTPException(404,'offline-only endpoint')
-        if not hmac.compare_digest(request.headers.get('X-MathSecNet-Control',''),os.getenv('MATHSECNET_CONTROL_TOKEN','disabled')):raise HTTPException(403,'control token required')
+        if os.getenv('QAVIA_OFFLINE')!='1':raise HTTPException(404,'offline-only endpoint')
+        if not hmac.compare_digest(request.headers.get('X-QAVIA-Control',''),os.getenv('QAVIA_CONTROL_TOKEN','disabled')):raise HTTPException(403,'control token required')
         data=await request.json();return await send(agent_id,data['recipient'],data['kind'],data['payload'],secure)
     @app.get('/audit')
     async def get_audit():return {'events':audit,'task_state':{k:v for k,v in state.items() if k!='handoff_ids'}}
     @app.post('/reset')
     async def reset(request:Request):
-        if not hmac.compare_digest(request.headers.get('X-MathSecNet-Control',''),os.getenv('MATHSECNET_CONTROL_TOKEN','disabled')):raise HTTPException(403,'control token required')
+        if not hmac.compare_digest(request.headers.get('X-QAVIA-Control',''),os.getenv('QAVIA_CONTROL_TOKEN','disabled')):raise HTTPException(403,'control token required')
         async with lock:
             seen.clear();audit.clear();pending_delegations.clear();helper_credentials.clear();state.update(owner='algebra-agent',version=0,handoff_ids=set(),trusted_candidate=None)
             key_status.update(agent_statuses={},serial=-1,checked_at=None)

@@ -1,0 +1,1655 @@
+{
+ "vectors_format": "nlip-qavia-conformance-1.0",
+ "specification": [
+  "schemas/README.md",
+  "schemas/REASON_CODES.md"
+ ],
+ "judging": "Canonical vectors: the canonical JSON text of 'document' must equal 'canonical'. Message vectors: a fresh secure receiver 'receiver_id' with an empty replay store judges the 'messages' in order at time 'now'; each yields one reason code, and 'authenticated' means admitted. Checks stop before role policy, which is deployment-specific.",
+ "test_only_keys": "Every private key is sha256('nlip-qavia-conformance-test-only:' + name) for the agent name; these keys are public and must never be trusted outside these vectors.",
+ "trust": {
+  "static_agents": {
+   "planner-agent": "3db5be49cfc1ff03259bafc25d0cf181d61356a6836dce533bb6d6b596a678a5",
+   "algebra-agent": "691b0531b7ccb10746ffbc8ea75bb0adeb131d6b5f44fa101f41bd5bfe7317ce",
+   "number-theory-agent": "3b87a730721cc4e61c2054adcba0297604fe17f768a796d8da4fdc833c077be6",
+   "verifier-agent": "c24b9e7ebcc74ace8b97c2a34aef656735e00817cb17663ef84ae61dd6c0535f"
+  },
+  "identity_center": "f52c0376794411e06832d35505cb7fcb87583949408810eb6ee103dd1ace2150"
+ },
+ "canonical_vectors": [
+  {
+   "name": "member-order-by-code-point",
+   "document": {
+    "b": 1,
+    "a": 2,
+    "B": 3,
+    "_": 4,
+    "a1": 5
+   },
+   "canonical": "{\"B\":3,\"_\":4,\"a\":2,\"a1\":5,\"b\":1}"
+  },
+  {
+   "name": "nested-and-empty-containers",
+   "document": {
+    "z": {
+     "y": [],
+     "x": {}
+    },
+    "list": [
+     3,
+     {
+      "b": null,
+      "a": true
+     },
+     false
+    ]
+   },
+   "canonical": "{\"list\":[3,{\"a\":true,\"b\":null},false],\"z\":{\"x\":{},\"y\":[]}}"
+  },
+  {
+   "name": "short-escapes",
+   "document": {
+    "s": "quote\" backslash\\ slash/ \b\f\n\r\t"
+   },
+   "canonical": "{\"s\":\"quote\\\" backslash\\\\ slash/ \\b\\f\\n\\r\\t\"}"
+  },
+  {
+   "name": "other-control-characters",
+   "document": {
+    "s": "\u0000\u0001\u001f"
+   },
+   "canonical": "{\"s\":\"\\u0000\\u0001\\u001f\"}"
+  },
+  {
+   "name": "delete-character",
+   "document": {
+    "s": "a\u007fb"
+   },
+   "canonical": "{\"s\":\"a\\u007fb\"}"
+  },
+  {
+   "name": "non-ascii-in-basic-plane",
+   "document": {
+    "s": "\u00e9 \u2261 \u2713"
+   },
+   "canonical": "{\"s\":\"\\u00e9 \\u2261 \\u2713\"}"
+  },
+  {
+   "name": "beyond-basic-plane",
+   "document": {
+    "s": "\ud83d\ude00"
+   },
+   "canonical": "{\"s\":\"\\ud83d\\ude00\"}"
+  },
+  {
+   "name": "non-ascii-member-name",
+   "document": {
+    "\u00e9": 1,
+    "e": 2,
+    "z": 3
+   },
+   "canonical": "{\"e\":2,\"z\":3,\"\\u00e9\":1}"
+  },
+  {
+   "name": "safe-integer-bounds",
+   "document": {
+    "max": 9007199254740991,
+    "min": -9007199254740991,
+    "zero": 0
+   },
+   "canonical": "{\"max\":9007199254740991,\"min\":-9007199254740991,\"zero\":0}"
+  }
+ ],
+ "message_vectors": [
+  {
+   "name": "static-sender-v1-in-nlip",
+   "description": "Provisioned sender, v1 envelope inside an NLIP message.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-static-nlip",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "3bb79c36c53d047babfa12484f321152bec9d01b225acbbaa45be85b3f34287ae2bb23de999ea751ace4c5895c08b9eda6ee28f0218cce0383da4e01f6c25104"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "static-sender-v1-bare",
+   "description": "Provisioned sender, v1 envelope as a bare (legacy wire) body.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "sender_id": "planner-agent",
+     "recipient_id": "verifier-agent",
+     "task_id": "rsa-recovery",
+     "message_type": "consult",
+     "message_id": "m-static-bare",
+     "issued_at": 1796255990,
+     "expires_at": 1796256230,
+     "payload": {
+      "operation": "verify_plaintext",
+      "candidate": "62831",
+      "a": 2,
+      "b": 3
+     },
+     "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+     "signature": "02ff4d396ac1f1e7d7fdced0af972ba4b91a12960edc2d8d55c0859dde46249c1a7522bb6ead632416ca045126247882a17290d5180b369b4b91712f25cdca0e"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "legacy-v0-message",
+   "description": "No message_schema: a v0 message, authenticated as before the schema layer existed.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "sender_id": "planner-agent",
+     "recipient_id": "verifier-agent",
+     "task_id": "rsa-recovery",
+     "message_type": "consult",
+     "message_id": "m-legacy",
+     "issued_at": 1796255990,
+     "expires_at": 1796256230,
+     "payload": {
+      "operation": "verify_plaintext",
+      "candidate": "62831",
+      "a": 2,
+      "b": 3
+     },
+     "signature": "47a36d2d30e2f4cb6e4755798abc35904314a6ba982e267108d5944db2403f35f302549c0ded928a808258f70e2ab3fd8f7fdedeed1a63b7e1916154dbff9203"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "legacy-v0-payload-not-schema-checked",
+   "description": "v0 messages skip schema validation, so a malformed payload is still admitted.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "sender_id": "planner-agent",
+     "recipient_id": "verifier-agent",
+     "task_id": "rsa-recovery",
+     "message_type": "consult",
+     "message_id": "m-legacy-malformed",
+     "issued_at": 1796255990,
+     "expires_at": 1796256230,
+     "payload": {
+      "operation": "verify_plaintext",
+      "candidate": "not-a-number"
+     },
+     "signature": "473931c3be3050c3262ed4e843af74136c04627b786bc0540a0851ad8fdf7e1d85feb24d7dfc26bb1074e5518a28955a3a4c4eae753d27290a0629d8d5091a03"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "ticket-sender",
+   "description": "Runtime-registered sender proves its identity with a center-signed ticket for this receiver.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-ticket",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-ticket",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "751f3625033bd17de25a31925397e7dc97a7c86cfd88ec04926943ebf1945fa4909f4333ec52f1bd75b8e5422d675da8e699643dcb6e736ac43b529c58a7a604"
+      },
+      "signature": "add2d3819fdad72539e81d54dfe822fcf5b9a936decf2bbe53c309b6664d11b9e33fd64a9527afa645e56cbad203aa94369e988e6ecffefeea46a6eb64409c0b"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "newer-minor-version",
+   "description": "Same schema, newer minor version, with a payload member this receiver does not know.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-minor",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3,
+       "confidence_hint": "high"
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.7",
+      "signature": "b80ac722f67e35812a9336bbbdb0f65e7e5ab59be862cc6ee772105b685e27a992edf7466e152c9cba3715defeacc6e0aa2ff14067008f1e15066702ad92d602"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.7"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "ext-members-in-code-point-order",
+   "description": "Extension members whose names sort differently by case and punctuation.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-ext",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "ext": {
+       "zeta": 1,
+       "Alpha": 2,
+       "_private": 3,
+       "a1": [],
+       "a": {}
+      },
+      "signature": "7f65d3ca81ceb5c155364bae83f84ed6a6e909cd504fcff1f8fc3d1784ec1e9ede02e4e35788d9f624f47b2f61ec267831c1c62c5d81d7a070b521bb644a320d"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "escaped-and-non-ascii-text",
+   "description": "Signed text with escapes, a DEL character, non-ASCII and beyond-BMP characters.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-text",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "ext": {
+       "note": "quote \" backslash \\ slash / newline \n tab \t delete \u007f control \u0001 \u00e9 \u2261 \ud83d\ude00"
+      },
+      "signature": "e2e042d4e22c4c7a63677141cd58537b002aa6486034b9498df4ab38d7962af04fe3e2851f8990a389ddc5c46dd405c1c7519a65e7edf8924f3d15118d450701"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "safe-integer-bounds",
+   "description": "Integers at both ends of the safe range.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-bounds",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "ext": {
+       "max": 9007199254740991,
+       "min": -9007199254740991
+      },
+      "signature": "2cbd0899fc3656479fd6af3841446ea194c725d2d38441476de83cb0dda254e012088f664c8c3dfb4e5d25a4b669fee6ac63dc7aa6817718cc846f199371120d"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "signed-response-with-model-text",
+   "description": "A v1 response carrying language-model text with non-ASCII characters.",
+   "receiver_id": "planner-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "verifier-agent",
+      "recipient_id": "planner-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "response",
+      "message_id": "m-response",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "accepted": true,
+       "reason": "authenticated",
+       "result": {
+        "verified": true,
+        "candidate": "62831",
+        "a": 2,
+        "b": 3
+       },
+       "execution": {
+        "agent_output": "m \u2261 62831 (mod N) \u2713 both equations hold"
+       }
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "in_reply_to": "m-answered",
+      "request_digest": "d0f5bde9a73d9a97e5715ab13c03d87bab3d750dd731b774af9ffb185c68112e",
+      "signature": "605e5eacf24c4d2feeda27e18cb2ff74e0832add650fc1e283b59db1e6dfa3fb56eda911f0cad4d2c141ff64d11dc8c5837576989bd74f24ca6436eef95f3902"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated"
+   ]
+  },
+  {
+   "name": "nlip-text-content",
+   "description": "An NLIP text message does not carry an envelope.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "text",
+     "subformat": "english",
+     "content": "please verify 62831"
+    }
+   ],
+   "expected_reasons": [
+    "unsupported_nlip_content"
+   ]
+  },
+  {
+   "name": "nlip-structured-string-content",
+   "description": "Structured NLIP content must be a JSON object, not a JSON string.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": "{\"sender_id\": \"planner-agent\"}"
+    }
+   ],
+   "expected_reasons": [
+    "unsupported_nlip_content"
+   ]
+  },
+  {
+   "name": "recipient-mismatch",
+   "description": "Envelope addressed to another agent.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "algebra-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-recipient",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "e45d4d7b90b4f64b73ef75b61b0fb79c10f8f06223fcf9cb96e39438361268dbac40504ea0c24e187604fe2f2aa34d5b183f501e72d38bc2b45b538cf02d4002"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "recipient_mismatch"
+   ]
+  },
+  {
+   "name": "outside-profile-float",
+   "description": "v1 signatures cover no floating-point numbers.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-float",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "ext": {
+       "weight": 0.5
+      },
+      "signature": "87053004b7599e573afcae1a1d585fe6272706a7f5223354a1d350338be097b05779e76949122a484a1d9dc186c6dcb304ded1d0efb1b486cf2928854c01f90a"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "outside_canonical_profile"
+   ]
+  },
+  {
+   "name": "outside-profile-large-integer",
+   "description": "v1 integers must lie within +/-(2^53 - 1).",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-large",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "ext": {
+       "counter": 9007199254740992
+      },
+      "signature": "0c577340db52c951444564a4be2d5cbabed815a2c7d4a4f7d35030d1d5315397adb3e6dd8c652c7c9f799bb4030b3513f18ebf476805b8f62beebac7a9a3c60a"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "outside_canonical_profile"
+   ]
+  },
+  {
+   "name": "outside-profile-before-authentication",
+   "description": "The profile is checked before the (unknown) sender is authenticated.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ghost-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-float-ghost",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "ext": {
+       "weight": 0.5
+      },
+      "signature": "dced2b09feedac006bc9dfb66b3ca8e10bb000d2ef439ca4a0be2751e6fb599fbb63fec5b36dba9bafdf97613849f5e1f09c672728e2428ce96a54f89ba2d50f"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "outside_canonical_profile"
+   ]
+  },
+  {
+   "name": "unknown-sender",
+   "description": "Sender in no static registry and without a ticket.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ghost-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-ghost",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "bc16c821985d919e50b689f29e606ab74e446a87ef7ba407cc2e01eb1a7c20f65cc2dff61467e5eefed2a15d4fe203cb8c745927e37c417593f1f8f77ebd2d0c"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "unknown_sender"
+   ]
+  },
+  {
+   "name": "tampered-payload",
+   "description": "Payload changed after signing.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-tampered",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62832",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "28767168d5505d112566ed254c3b4b80e23d3e0f9f623f722e388fd2b7825e897fc2e1b98a83eb71fdefdc081743dc0bf7de8e48ccb8e820a5807f0b3981fb03"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_signature"
+   ]
+  },
+  {
+   "name": "sender-id-rewritten",
+   "description": "Signed by the Planner, then relabelled as the Algebra agent.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "algebra-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-rewritten",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "6ea04840b530ffcb3bf67dc5ddaa731311f73ce05554dc31ad0632276bf18eaf731639e9961013497c5a94e58a59612dc9ba77cf5d83c7ff0f9044a05b23960c"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_signature"
+   ]
+  },
+  {
+   "name": "signature-not-hex",
+   "description": "Signature member is not hexadecimal.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-bad-hex",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_signature"
+   ]
+  },
+  {
+   "name": "replay",
+   "description": "The same signed message delivered twice.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-replayed",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "cef17944eb9c081c8a0535ee11c7a2453a8f3605858bcb9b2ce66e866d48899d29f3f4775412dfe9c63f9b2554d10525262d198d7db0861a07d8a53c941b5205"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    },
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-replayed",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "cef17944eb9c081c8a0535ee11c7a2453a8f3605858bcb9b2ce66e866d48899d29f3f4775412dfe9c63f9b2554d10525262d198d7db0861a07d8a53c941b5205"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "authenticated",
+    "replay"
+   ]
+  },
+  {
+   "name": "forged-copy-does-not-block-original",
+   "description": "A rejected forgery reusing a message_id must not consume that id.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-original",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62832",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "48268b24c0be7b4f27168ae662ae28e2237289a83aa0b9eccfff58bdc50f03414c2d199d5920e1488672320cc7e85255a4d2cc40f19234be86efee3043962f01"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    },
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-original",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "48268b24c0be7b4f27168ae662ae28e2237289a83aa0b9eccfff58bdc50f03414c2d199d5920e1488672320cc7e85255a4d2cc40f19234be86efee3043962f01"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_signature",
+    "authenticated"
+   ]
+  },
+  {
+   "name": "expired",
+   "description": "Envelope lifetime ended before now.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-expired",
+      "issued_at": 1796255700,
+      "expires_at": 1796255940,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "b01c2a35db859f6f74f5acf02411d0ece9fa7c45a736b6cdfbb3f613bdff4ae301819fff8775a91fb8fe3c65a13d75a18b7a41d872db05f529881b0ea6be260d"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "stale_or_invalid_expiry"
+   ]
+  },
+  {
+   "name": "expires-exactly-now",
+   "description": "Lifetime is issued_at <= now < expires_at, so expires_at == now is stale.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-boundary",
+      "issued_at": 1796255760,
+      "expires_at": 1796256000,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "b2065e39834f49b71c12a2a0262f637e087fe6781dd5a4a572a094f9957d3ca46daed220c25bc4d2006dc06e351497f97d30526f15f10f85c0e0c92bf1c70d0f"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "stale_or_invalid_expiry"
+   ]
+  },
+  {
+   "name": "issued-in-the-future",
+   "description": "Envelope not yet valid.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-future",
+      "issued_at": 1796256060,
+      "expires_at": 1796256300,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "c5fe7389b185f3b5d72b8ee4fdd0d098696a7b67a1d6d53c7b7a04b6a75f0601fcfe71260452d9493488131b91dfbbbd0562f18e269e3cb05ba62d0264dfc700"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "stale_or_invalid_expiry"
+   ]
+  },
+  {
+   "name": "static-sender-with-ticket",
+   "description": "A provisioned sender must not present a ticket, even a center-signed one.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-static-ticket",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-static",
+       "issuer_id": "identity-center",
+       "subject_id": "planner-agent",
+       "subject_public_key": "3db5be49cfc1ff03259bafc25d0cf181d61356a6836dce533bb6d6b596a678a5",
+       "role": "planner",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "2e12cca7fb5b152214da0a00657b53c3f17a08fe978820595c30f601204f5d3f3ba83698ed290060122b58b026118b3ba0e35e062f4ea561f887b971be2f960a"
+      },
+      "signature": "803a28784e73a9d35d6a452362f4cb3bacfc78eab00cc159b93ddefc4db49155bd07067f5fb803fede10082860ca13b7e41678ba50e753cc429429cab9c9d309"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "static_sender_ticket_forbidden"
+   ]
+  },
+  {
+   "name": "ticket-signed-by-impostor-center",
+   "description": "Ticket signed by a key other than the configured identity center.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-impostor",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-impostor",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "08c2fb61306b3368ce1f358a721feaabdb03f529d52c1ec592704523549a95f3a405300fd37ba214cc7e67564f969423f4e2764ace17aecd5c276d5fe63f6805"
+      },
+      "signature": "89906c6c37b225287464f97940c824f03225ab9fc0d3d6b485f570f457eb32f623dd47306d1853641da00c33d44cfc2be5caaad7e08f1be1a97fb7fd3431740a"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_ticket_signature"
+   ]
+  },
+  {
+   "name": "ticket-role-elevated",
+   "description": "Role changed from auditor to planner after the center signed the ticket.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-elevated",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-elevated",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "planner",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "310d0d46ab638018bbbeb112ba38b440708d1ad2998f947dd03400b3fb574c47a7f626753751016c11c92ae7aa2481101739a197df0d627b6197b63f3c4e430e"
+      },
+      "signature": "ad5cd87d5b216ae94bf24451bf9ea5e104a9e8a19b0b01ac11d5aade4c204cc16f313e228907cb35d205e6055d99b315574dde74047b5debc9205284b50fa60c"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_ticket_signature"
+   ]
+  },
+  {
+   "name": "ticket-not-an-object",
+   "description": "auth_ticket is a string, not a ticket object.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-ticket-string",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": "ticket-for-ext-auditor",
+      "signature": "ccec563f8f1308663a67d4465562a388195b3556e3011e3397e2a1cb851cb224142fd5ee1cf1b57a7e11c51f14cb072e32d96120ddd98d7e46b2ad2efb5df806"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_ticket"
+   ]
+  },
+  {
+   "name": "ticket-unknown-type",
+   "description": "Center-signed, but not a ticket type this receiver understands.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-ticket-type",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v2",
+       "ticket_id": "t-type",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "17f6a23598289b587b1dab5adde9055b9c782aa49714a4c509e14105c38abf9fa633cb4b519b56f9ce3d0ea25f33d0d213a351f21f68e61345e22c13fbe75c0f"
+      },
+      "signature": "1a281e91e7ffcedba4c7c3d8fb3b35d1567abe00d4da939644c25b78d353b8df3d855f550c5301c060ce666deca7bf83c47cf6562677c85d177046cadf9eb604"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_ticket"
+   ]
+  },
+  {
+   "name": "ticket-expired",
+   "description": "Ticket lifetime ended before now.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-ticket-expired",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-expired",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255600,
+       "expires_at": 1796255900,
+       "signature": "0dff27c0d898fd8e76d372675e7116ce7f374218793151bc65468a29f6c686ee804998a8bff6cebdd1f70c82f3698373f8cfb762d4145bed758738756b181903"
+      },
+      "signature": "1bdcf5258e74f0137a2727f70085cd6148bb8b43006727faafd8f36cb7fb502a639057c8fb384c3c11624d7680190edced223d911725fbe1e06ad2282af61702"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "ticket_expired_or_invalid"
+   ]
+  },
+  {
+   "name": "ticket-audience-mismatch",
+   "description": "Ticket issued for the Planner, presented to the Verifier.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-audience",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-audience",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "planner-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "7289338ee2f2bb97fdb028b167dea8b98b056b6196677baa1c8154468e56f346433c14da34b9e356d20580fc39717209abeb62ee2dc2c2d816d3679efb773606"
+      },
+      "signature": "39fc1a2103c3081cd18ff29bcb5266c7cb4e0b9cb523692a8edb646cc290c194b2a21dde850f86cd34277c86e67fddd229783be08c9247e6567987c42cbaab05"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "ticket_audience_mismatch"
+   ]
+  },
+  {
+   "name": "ticket-subject-mismatch",
+   "description": "A second agent presents the auditor's ticket under its own sender_id.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-mallory",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-subject",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-subject",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "321a817d9d00e610a348f4f6dc03e38ca7a13a17edea71a86bb55dafea939426ca2c295cb95cfad4509fc0923a3f2c9c04f6bb7076486ce6d39cf3d1bccd380a"
+      },
+      "signature": "d597c450ffdcffb3cd8ccacd9503a13e4244003e04438bff258ec8c22bf980ef4a71f4c719f278773aa73d23403a0a131d97526d855d36a3b26f15738e448508"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "ticket_subject_mismatch"
+   ]
+  },
+  {
+   "name": "ticket-stolen",
+   "description": "The auditor's ticket and sender_id, signed with another agent's key (holder-of-key check).",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "ext-auditor",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-stolen",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "auth_ticket": {
+       "ticket_type": "nlip-qavia-ticket-v1",
+       "ticket_id": "t-stolen",
+       "issuer_id": "identity-center",
+       "subject_id": "ext-auditor",
+       "subject_public_key": "47cf1025ce6787ae91d376918bf91929375873b3ca67c0142ed4e463854231c1",
+       "role": "auditor",
+       "audience_id": "verifier-agent",
+       "issued_at": 1796255970,
+       "expires_at": 1796256270,
+       "signature": "9f1049a0e9eafb9141d8251aee1c1e9cfaec753d67b430220036809270dcab0a318f0e0a8ac9e15ef7214a5f3f2ae6c193d7f85c717a1d651d3ee807355c9405"
+      },
+      "signature": "aa8e1551b1d1f1e0e8e39e9947caa2c2fdf9550d71fddb8f6ddae4d39f18002e6befbe7cff4c1a630eb1412e65edcb380f42f49650728d3a06b398c8a58a8509"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_signature"
+   ]
+  },
+  {
+   "name": "unsupported-schema-version",
+   "description": "Same schema name, unsupported major version.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-major",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:2.0",
+      "signature": "fdcdc4bd764520595d7850aaf534f19521d635e17e2a8c9cf5474ac2bbf03c7e223ba2c8b6738d4227fcf094a75882dcebaf01cc03384218eb87bd81a2ef8c0b"
+     },
+     "label": "urn:nlip-qavia:rsa:message:2.0"
+    }
+   ],
+   "expected_reasons": [
+    "unsupported_schema_version"
+   ]
+  },
+  {
+   "name": "unsupported-schema-name",
+   "description": "A schema this receiver does not implement.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-name",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:commerce:message:1.0",
+      "signature": "4de0ba028c902c77eb1dae7d168606a4dc75e6b74ffbb3f606c71cc01f39e95251e76624bca55d5e2af18c65729d3ced2c0e47c18f05bf0e733ad01db4c9ec0f"
+     },
+     "label": "urn:nlip-qavia:commerce:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "unsupported_schema"
+   ]
+  },
+  {
+   "name": "schema-id-not-a-string",
+   "description": "message_schema must be a string.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-schema-number",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": 1,
+      "signature": "3077295725a510cea9fda7db593096d48b89d173f0d3e01c94db89d6f8eead1674f2088715bc7cfb6022ae93c593b83038e748915e876339721b98190733a607"
+     }
+    }
+   ],
+   "expected_reasons": [
+    "schema_invalid"
+   ]
+  },
+  {
+   "name": "schema-invalid-candidate",
+   "description": "verify_plaintext candidate must be a decimal string.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-candidate",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "not-a-number",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "deeb9cf4cb2c753324ae1a4232c6af95e06b7b5a4c85fa5e34bc08512174637b01eb95ee59f598d2637c341add07177d93fe9f281d9f5e431badea4625485a0b"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "schema_invalid"
+   ]
+  },
+  {
+   "name": "schema-invalid-missing-operation",
+   "description": "A consult payload must name its operation.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-operation",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "377378c4dfa0d58f62ead3b82dd3af411667d6ab3896903b21614fac07a12ec59eac2586c46d58b244a403efd4066f3b7bc6af5b824eb71c66b83b9ba1e24002"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "schema_invalid"
+   ]
+  },
+  {
+   "name": "schema-invalid-top-level-member",
+   "description": "Envelope top level is closed; extensions belong in ext.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-top-level",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "priority": "high",
+      "signature": "1b4a08d193d2d45822c65d8e12949090cf9179cb7bf1fd7896025732b1f131c8c976556f362b1659a1751232dea082eca9fa88ea4633dfebf21ee4fdd819400f"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "schema_invalid"
+   ]
+  },
+  {
+   "name": "schema-invalid-message-type",
+   "description": "message_type outside the RSA workflow.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "planner-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "broadcast",
+      "message_id": "m-type",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "62831",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "461537c90dddfbdcb7826c5e627eeac105c565922f13241735e54ff3707bbc5594971f8da0c63e9bd2305f0ff36e0815e2dad923b7ab97d4d04012037439570c"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "schema_invalid"
+   ]
+  },
+  {
+   "name": "schema-invalid-response-without-provenance",
+   "description": "A response must name the request it answers.",
+   "receiver_id": "planner-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "verifier-agent",
+      "recipient_id": "planner-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "response",
+      "message_id": "m-no-provenance",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "accepted": true,
+       "reason": "authenticated"
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "af7f8e633cd8fed8753ba0118b10ae184b0d564a6d12fc71464f211e278f72c89f34bd18adf905704b00b356fbd154b53c65a14c86f2a55421a4c885643d8a07"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "schema_invalid"
+   ]
+  },
+  {
+   "name": "authentication-before-schema",
+   "description": "Forged and malformed: authentication is reported first.",
+   "receiver_id": "verifier-agent",
+   "now": 1796256000,
+   "messages": [
+    {
+     "format": "structured",
+     "subformat": "JSON",
+     "content": {
+      "sender_id": "algebra-agent",
+      "recipient_id": "verifier-agent",
+      "task_id": "rsa-recovery",
+      "message_type": "consult",
+      "message_id": "m-forged-malformed",
+      "issued_at": 1796255990,
+      "expires_at": 1796256230,
+      "payload": {
+       "operation": "verify_plaintext",
+       "candidate": "not-a-number",
+       "a": 2,
+       "b": 3
+      },
+      "message_schema": "urn:nlip-qavia:rsa:message:1.0",
+      "signature": "b47785302ea01724a8f671bfd19e1d48f75cada9d438217528282dc18bd185decda759a23a52f04da9f5da4b25e8a8c9f8ce70e74d305547e425725c7ec13b00"
+     },
+     "label": "urn:nlip-qavia:rsa:message:1.0"
+    }
+   ],
+   "expected_reasons": [
+    "invalid_signature"
+   ]
+  }
+ ]
+}

@@ -3,9 +3,9 @@
 One runtime auditor identity lives through every lifecycle step while the agents keep running. Each
 step sends one Verifier consult and prints the receiver's verdict. A thief keeps copies of the keys
 and tickets the auditor retires and tries them after each change. This process plays the auditor
-(its key file is in MATHSECNET_IDENTITY_DIR), the operator (control token) and the thief.
+(its key file is in QAVIA_IDENTITY_DIR), the operator (control token) and the thief.
 
-  terminal 1: MATHSECNET_OFFLINE=1 python -m src.mathsecnet.launch_agents --mode secure
+  terminal 1: QAVIA_OFFLINE=1 python -m nlip_qavia.launch_agents --mode secure
   terminal 2: python -m scripts.lifecycle_demo
 """
 import argparse
@@ -17,15 +17,15 @@ import time
 
 import httpx
 
-from src.mathsecnet.communication.nlip_client import make_envelope, send, send_raw
-from src.mathsecnet.communication.nlip_wire import nlip_wire_enabled
-from src.mathsecnet.join_agent import register_as_operator
-from src.mathsecnet.manage_identity import revoke_as_operator, rotate_own_key
-from src.mathsecnet.schema_registry import MESSAGE_SCHEMA_ID
-from src.mathsecnet.security.canonical import canonical
-from src.mathsecnet.security.identity import identity_root, load_own_key
-from src.mathsecnet.security.key_lifecycle import KEY_STATUS_REFRESH_SECONDS
-from src.mathsecnet.security.signing import ED25519, ML_DSA_65, generate_private_key, private_key_file_bytes, public_key_text
+from nlip_qavia.communication.nlip_client import make_envelope, send, send_raw
+from nlip_qavia.communication.nlip_wire import nlip_wire_enabled
+from nlip_qavia.join_agent import register_as_operator
+from nlip_qavia.manage_identity import revoke_as_operator, rotate_own_key
+from nlip_qavia.schema_registry import MESSAGE_SCHEMA_ID
+from nlip_qavia.security.canonical import canonical
+from nlip_qavia.security.identity import identity_root, load_own_key
+from nlip_qavia.security.key_lifecycle import KEY_STATUS_REFRESH_SECONDS
+from nlip_qavia.security.signing import ED25519, ML_DSA_65, generate_private_key, private_key_file_bytes, public_key_text
 
 AUDITOR_ID = 'ext-lifecycle-auditor'
 VERIFY_PAYLOAD = {'operation': 'verify_plaintext', 'candidate': '62831', 'a': 2, 'b': 3}
@@ -84,7 +84,7 @@ async def run_lifecycle(control_token):
             details = f" (key epoch {outcome['key_epoch']}, {outcome['key_algorithm']}, {outcome['signature_bytes']}-byte signature)"
         print(f"{len(steps)}. {step:58} {verdict}: {outcome['reason']}{details}", flush=True)
 
-    os.environ.update(MATHSECNET_AGENT_ID=AUDITOR_ID, MATHSECNET_AGENT_KEY_PATH=str(identity_root() / (AUDITOR_ID + '.key')))
+    os.environ.update(QAVIA_AGENT_ID=AUDITOR_ID, QAVIA_AGENT_KEY_PATH=str(identity_root() / (AUDITOR_ID + '.key')))
     first_key = write_new_auditor_key(ED25519)
     register_as_operator(AUDITOR_ID, public_key_text(first_key.public_key()), 'auditor', None, control_token)
     first = await auditor_consults()

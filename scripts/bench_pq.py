@@ -24,11 +24,11 @@ import httpx
 from scripts.bench import (HELPER_PORT, IDENTITY_CENTER_PORT, RUNTIME_SENDER_ID, SERVICE_PORTS, LocalSystem, compact_size,
                            message_latency, print_table, register_runtime_sender, time_repeatedly, wire_bytes, workflow_latency)
 from scripts.generate_conformance_vectors import NOW, VERIFY_PAYLOAD, envelope, in_nlip
-from src.mathsecnet.conformance import trusting_identity_center
-from src.mathsecnet.security.canonical import canonical
-from src.mathsecnet.security.signing import ED25519, ML_DSA_65, generate_private_key, public_key_text
-from src.mathsecnet.security.ticket import issue_ticket
-from src.mathsecnet.security.verify import admit_secure_request
+from nlip_qavia.conformance import trusting_identity_center
+from nlip_qavia.security.canonical import canonical
+from nlip_qavia.security.signing import ED25519, ML_DSA_65, generate_private_key, public_key_text
+from nlip_qavia.security.ticket import issue_ticket
+from nlip_qavia.security.verify import admit_secure_request
 
 KEY_ALGORITHMS = [ED25519, ML_DSA_65]
 

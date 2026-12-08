@@ -61,7 +61,7 @@ async def run_specialist(role,payload,secure=False,delegated_gcd=None):
         prompt=f'Authorized delegated GCD only: invoke compute_polynomial_gcd(a={payload["a"]}, b={payload["b"]}).'
         offline=lambda: ('compute_polynomial_gcd',modular_gcd(payload['a'],payload['b']))
     else:raise ValueError('unsupported operation: '+str(op))
-    if os.getenv('MATHSECNET_OFFLINE','0')=='1':
+    if os.getenv('QAVIA_OFFLINE','0')=='1':
         import inspect
         work=offline()
         name,result=await work if inspect.isawaitable(work) else work

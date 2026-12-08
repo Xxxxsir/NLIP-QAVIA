@@ -1,162 +1,177 @@
-# NLIP-QAVIA
+# NLIP-QAVIA: A Quantum-Resilient Agent Identity Framework for Secure Agent-to-Agent Communication over NLIP
 
-**A quantum-resilient agent identity framework for secure agent-to-agent communication over NLIP.**
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)
+![Offline demo: no API key](https://img.shields.io/badge/demo-offline,_no_API_key_needed-green.svg)
 
-The Natural Language Interaction Protocol (NLIP, ECMA-430–434) lets independently built AI agents
-exchange messages. Its HTTPS binding authenticates *endpoints*, not *agents*: many agents can share an
-endpoint, and the sender id inside a message is only a claim. NLIP-QAVIA binds every NLIP message to
-the agent that sent it, without changing NLIP itself.
+This repository is the artifact of the SafeOSE '27 Open-Source AI Security Hackathon report
+(co-located with NDSS 2027, Area 02: agent identity and authentication). It contains the reference
+implementation, an independent second implementation, the JSON Schemas, the conformance vectors and
+the scripts behind every number in the paper.
 
-- **Signed messages, checked in a fixed order.** Every NLIP message carries a signed JSON envelope as
-  its content. A receiver checks content, recipient, sender identity and signature, then schema, and
-  returns the first failure as a stable reason code. The language model runs only after every check passes.
-- **Agents that join at runtime.** Agents provisioned at launch are pinned in a registry. A new agent
-  proves possession of its key to an identity center (challenge-response) and receives a short-lived,
-  receiver-bound, holder-of-key ticket, which receivers verify offline. No running agent restarts.
-- **Key lifecycle and post-quantum migration.** Each key has an epoch. An agent rotates its own key,
-  migrates from Ed25519 to post-quantum ML-DSA-65 (FIPS 204) and keeps its identifier; the operator
-  revokes and recovers it. Receivers enforce this through a key-status list the center signs.
-- **Two independent implementations.** A second agent, written separately on the official
-  [`nlip-sdk`](https://pypi.org/project/nlip-sdk/) with PyNaCl and its own canonical JSON, shares only
-  the JSON Schemas with the reference implementation.
 
-Submission to the SafeOSE '27 Open-Source AI Security Hackathon (NDSS 2027), Area 02 (agent identity
-and authentication).
+## Overview
+<p align="center"><img src="assets/overview.png" width="900" alt="NLIP-QAVIA overview: (a) runtime agent registration and authentication, (b) key lifecycle management"></p>
 
-## Results at a glance
-| | |
-|---|---|
-| Security | all 22 attacks rejected with the expected reason code, with Ed25519 and with ML-DSA-65 keys; the baseline accepts 18 of the 20 it can receive |
-| Interoperability | both implementations agree on all 52 conformance vectors and on 3,291 mutated messages |
-| Live LLM runs | 136 runs with five models; all 52 recoveries verified, all 661 schema-versioned messages valid |
-| Cost | 7.2 ms per recovery (0.026% of a 28.1 s live run); ML-DSA-65 adds about 1 ms per request |
+<p align="center"><em>Figure 1. (a) Static agents are pinned in a registry; an agent that joins at runtime
+proves possession of its key to the identity center and receives a ticket bound to one receiver.
+(b) Each key has an epoch: an agent rotates its key, migrates to ML-DSA-65 and can be revoked, keeping its identifier.</em></p>
 
-## Quick start (offline, no language model, no API key)
-Tested with Python 3.14 on macOS.
+
+
+## Setup
+```bash
+git clone https://github.com/Xxxxsir/NLIP-QAVIA.git && cd NLIP-QAVIA
+```
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 ```bash
 ./demo.sh
 ```
-The guided demo takes about 30 seconds. It needs ports 8090 and 8100–8104 free, keeps its keys in a
-temporary directory, and exits non-zero if any outcome differs from the expected one.
+The guided demo runs in about 30 seconds and prints every step. Example:
+```
+ Attack               Baseline             NLIP-QAVIA
+ Impersonation        ACCEPTED             rejected: invalid_signature
+ Tampering            ACCEPTED             rejected: invalid_signature
+ Replay               ACCEPTED             rejected: replay
+ Expired message      ACCEPTED             rejected: stale_or_invalid_expiry
+ Unknown sender       ACCEPTED             rejected: unknown_sender
+ Forged handoff       ACCEPTED             rejected: invalid_signature
+ Ticket forwarding    ACCEPTED             rejected: ticket_audience_mismatch
+ Stolen ticket        ACCEPTED             rejected: invalid_signature
+ Forged ticket        ACCEPTED             rejected: invalid_ticket_signature
+ Role escalation      ACCEPTED             rejected: role_denied
 
-| part | what the terminal shows |
-|---|---|
-| 1 | ten attacks against the baseline, which trusts the claimed `sender_id`: all **accepted** |
-| 2 | the same attacks against NLIP-QAVIA: all **rejected**, each with its reason code |
-| 3 | a new agent joins at runtime: key pair, registration, challenge, proof of possession, ticket, offline ticket check, authenticated request, signed reply bound to the request |
-| 4 | key lifecycle: rotation to ML-DSA-65, a thief's retired key and ticket refused, revocation, recovery |
+ Runtime join (registration, challenge, ticket, request): passed
+ Key lifecycle (rotation, migration, revocation, recovery): passed
 
-## How it works
-The case study is a multi-agent system that recovers an RSA plaintext with the Franklin–Reiter
-related-message attack (e = 3). Each agent is a separate FastAPI process with its own key, receiving
-NLIP messages at `POST /nlip` on 127.0.0.1.
+Demo passed.
+```
+In between, Part 3 shows a runtime join step by step (key pair, registration, challenge, proof of
+possession, ticket, offline ticket check, authenticated request, signed reply), and Part 4 the key
+lifecycle (rotation to ML-DSA-65, a thief's retired key and ticket refused, revocation, recovery).
 
-| agent | role | identity |
-|---|---|---|
-| `planner-agent` :8100 | coordinates | static: pinned at launch |
-| `algebra-agent` :8101 | builds the polynomials | static |
-| `number-theory-agent` :8102 | computes the gcd | static |
-| `verifier-agent` :8103 | checks the candidate | static |
-| `helper-agent` :8104 | may be delegated one gcd | runtime: joins with a ticket |
-| auditor (`interop/sdk_agent`) | checks the published result | runtime, independent implementation |
-| identity center :8090 | registration, tickets, rotation, revocation, key status | |
+## Reproduce
+### Major claims
+- **(C1) Security, RQ1.** NLIP-QAVIA rejects all 22 attacks with the predicted reason code, identically
+  with Ed25519 and with ML-DSA-65 keys; the baseline accepts 18 of the 20 it can receive (Table 1).
+- **(C2) Credential lifecycle, RQ1.** A runtime agent rotates to ML-DSA-65, is revoked and recovered while
+  no agent restarts; its retired key and tickets are refused (`invalid_signature`,
+  `ticket_key_superseded`, `agent_revoked`, `ticket_revoked`).
+- **(C3) Post-quantum cost, RQ2.** ML-DSA-65 signs about 10× slower than Ed25519 (278 vs. 28 µs), adds about
+  1 ms per HTTP request, and grows a runtime sender's request from 1.1 to 17.9 kB (Table 3).
+- **(C4) Cost of the security layer, RQ2.** Over a whole recovery, security and NLIP add 7.2 ms (Figure 3).
+- **(C5) Interoperability, RQ3.** The two independent implementations agree on all 52 conformance vectors
+  and on all 3,291 mutated messages and 1,000 random documents (Figure 5).
+- **(C6) Live LLM agents, RQ3.** All 52 recoveries in 136 live runs were verified, and all 661
+  schema-versioned messages written by LLM agents were valid (Table 5).
 
-A receiver admits a request only after these checks, in this order:
-1. NLIP content and recipient;
-2. canonical profile;
-3. sender identity: pinned key, or a ticket (center signature, lifetime, audience, subject, key status);
-4. envelope signature, replay, freshness;
-5. schema;
-6. role policy, delegation and handoff rules; then the agent runs.
+### Experiments
+Run from the repository root with the environment of *Getting started*. Results go to `output/`.      Absolute timings vary with the machine; counts, verdicts and reason codes must match exactly.
 
-Every answer, including a rejection, is a signed reply bound to the exact request by `in_reply_to` and a
-SHA-256 `request_digest`. Reason codes are listed in [`schemas/REASON_CODES.md`](schemas/REASON_CODES.md).
+| | Claim | Command | Time | Expected result |
+|---|---|---|---|---|
+| E1 | C1 | `.venv/bin/python -m scripts.attack_matrix --output output/attack_matrix.json` | 10 s | 22 attacks `as specified=True (ML-DSA-65: True)`; baseline accepts 18 of them. A 23rd row, `schema_downgrade_to_v0`, is the documented limitation (legacy messages without a schema skip schema validation) |
+| E2 | C2 | `./demo.sh` | 30 s | `Key lifecycle ...: passed` |
+| E3 | C3 | `.venv/bin/python -m scripts.bench_pq --output output/bench_pq.json` | 40 s | sign 28 vs. 278 µs; runtime request 1,067 vs. 17,897 bytes |
+| E4 | C4 | `.venv/bin/python -m scripts.bench --output output/bench.json` | 40 s | per-message breakdown and HTTP latency of Figure 3 |
+| E5 | C5 | see below | 10 s | `all 2 implementations match all 52 vectors`; `3000/3000 cases agree (3291 messages judged); canonical: 1000/1000 documents agree` |
+| E6 | C6 | see *Live LLM runs* | hours, API cost | recoveries verified; messages schema-valid |
 
-## Repository layout
-```
-demo.sh                  guided terminal demo (scripts/guided_demo.py)
-src/mathsecnet/          reference implementation
-  communication/         NLIP wire, client (send, verify_reply), server (/nlip, ordered checks)
-  security/              identities, canonical JSON, signing (Ed25519, ML-DSA-65), tickets,
-                         key lifecycle, policy, delegation
-  identity_center.py     registration, challenge-response tickets, directory, rotation, revocation, key status
-  join_agent.py          operator tool: join (or recover) an agent at runtime
-  manage_identity.py     rotate an agent's key, revoke an agent
-  launch_agents.py       starts the agents (secure mode: also the center and the Helper)
-  agents/, crypto/       agent logic (offline driver or LLM agents) and the RSA math
-  cli.py                 run the workflow and the attacks
-schemas/                 JSON Schemas: core/ (generic) and rsa/ (case study); reason codes
-interop/sdk_agent/       independent auditor on the official nlip-sdk (own venv)
-scripts/                 demo, attack matrix, benchmarks, differential test, live evaluation
-```
-
-## Running components by hand
-From the repository root. Start the secure deployment in one terminal (`--mode insecure` starts the
-deliberately vulnerable baseline):
-```bash
-MATHSECNET_OFFLINE=1 MATHSECNET_WIRE=nlip .venv/bin/python -m src.mathsecnet.launch_agents --mode secure
-```
-In a second terminal:
-```bash
-export MATHSECNET_OFFLINE=1 MATHSECNET_WIRE=nlip
-```
-```bash
-.venv/bin/python -m src.mathsecnet.cli status
-```
-A secure recovery, then an impersonation attempt that is rejected:
-```bash
-.venv/bin/python -m src.mathsecnet.cli solve --secure --output output/recovery.json
-```
-```bash
-.venv/bin/python -m src.mathsecnet.cli attack --secure --output output/impersonation.json
-```
-Rejoin the Helper with a new key on a new port while everything keeps running:
-```bash
-.venv/bin/python -m src.mathsecnet.join_agent --agent helper-agent --role helper --port 8105
-```
-Rotate the Helper's key to ML-DSA-65 (tickets for the old key epoch are then refused):
-```bash
-.venv/bin/python -m src.mathsecnet.manage_identity rotate --agent helper-agent --key-algorithm ml-dsa-65
-```
-Revoke the Helper (the `join_agent` command above recovers it with a new key):
-```bash
-.venv/bin/python -m src.mathsecnet.manage_identity revoke --agent helper-agent
-```
-Run the whole deployment on ML-DSA-65 with a fresh identity directory:
-```bash
-MATHSECNET_KEY_ALGORITHM=ml-dsa-65 MATHSECNET_IDENTITY_DIR=output/pq-identities MATHSECNET_OFFLINE=1 .venv/bin/python -m src.mathsecnet.launch_agents --mode secure
-```
-The independent auditor runs in its own environment, without the reference code. With the secure
-deployment and the recovery above still running:
+**E5: two independent implementations.** The second implementation (`interop/sdk_agent/`) is built on
+the official [`nlip-sdk`](https://pypi.org/project/nlip-sdk/), with PyNaCl instead of `cryptography` and
+its own canonical JSON encoder. It shares only `schemas/` with the reference implementation and runs in
+its own environment:
 ```bash
 python3 -m venv interop/sdk_agent/.venv && interop/sdk_agent/.venv/bin/pip install nlip-sdk==0.1.3 pynacl jsonschema httpx
 ```
 ```bash
-.venv/bin/python -c "import json; from src.mathsecnet.crypto.fixture import PUBLIC; json.dump(PUBLIC, open('output/rsa_public.json', 'w'))"
+.venv/bin/python -m nlip_qavia.conformance --output output/conformance/reference.json
 ```
 ```bash
-interop/sdk_agent/.venv/bin/python interop/sdk_agent/auditor.py --task-result output/recovery.json --public-params output/rsa_public.json --trust-registry runtime/identities/public_registry.json --admin-token-file runtime/identities/control_token --output output/sdk_auditor_report.json
+interop/sdk_agent/.venv/bin/python interop/sdk_agent/conformance.py --output output/conformance/sdk.json
+```
+```bash
+.venv/bin/python -m scripts.compare_conformance output/conformance/reference.json output/conformance/sdk.json
+```
+```bash
+.venv/bin/python -m scripts.differential_test --cases 3000 --seed 562 --output output/differential.json
 ```
 
-| environment variable | effect |
+**E6: live LLM runs.** Without offline mode, the specialists are LLM agents (OpenAI Agents SDK). Any
+OpenAI-compatible endpoint works; the paper used `deepseek-v4-flash` by default.
+```bash
+export QAVIA_LLM_BASE_URL=<endpoint> QAVIA_LLM_API_KEY=<key> QAVIA_LLM_MODEL=deepseek-v4-flash
+```
+```bash
+.venv/bin/python -m scripts.live_evaluation --configs main --repeats 5 --output-dir output/live
+```
+Add `sweep --sweep-models <m1,m2,...>` and `mixed --mixed-models <agent=model,...>` to the configurations
+for the other models of Table 5. Model outputs and latencies vary between runs.
+
+## Running the system by hand
+Start the secure deployment (four static agents, the identity center, and a Helper that joins at runtime):
+```bash
+QAVIA_OFFLINE=1 QAVIA_WIRE=nlip .venv/bin/python -m nlip_qavia.launch_agents --mode secure
+```
+`--mode insecure` starts the baseline instead. In a second terminal:
+```bash
+export QAVIA_OFFLINE=1 QAVIA_WIRE=nlip
+```
+```bash
+.venv/bin/python -m nlip_qavia.cli solve --secure --output output/recovery.json
+```
+```bash
+.venv/bin/python -m nlip_qavia.cli attack --secure --output output/impersonation.json
+```
+Manage a runtime identity while every agent keeps running. `join_agent` registers a new Helper key and
+then serves the Helper, so run it in a third terminal (with the same `export`):
+```bash
+.venv/bin/python -m nlip_qavia.join_agent --agent helper-agent --role helper --port 8105
+```
+Then, back in the second terminal:
+```bash
+.venv/bin/python -m nlip_qavia.manage_identity rotate --agent helper-agent --key-algorithm ml-dsa-65
+```
+```bash
+.venv/bin/python -m nlip_qavia.manage_identity revoke --agent helper-agent
+```
+`join_agent` joins or recovers an agent with a new key; `rotate` is signed by the agent's current key;
+`revoke` is an operator action.
+
+| Environment variable | Effect |
 |---|---|
-| `MATHSECNET_OFFLINE=1` | deterministic offline driver; no model calls |
-| `MATHSECNET_WIRE=nlip` | send NLIP messages carrying schema-versioned envelopes (default: bare envelopes) |
-| `MATHSECNET_IDENTITY_DIR` | keys, trust registry and control token (default `runtime/identities`) |
-| `MATHSECNET_KEY_ALGORITHM` | algorithm of new keys: `ed25519` (default) or `ml-dsa-65` |
+| `QAVIA_OFFLINE=1` | offline mode: fixed tool calls instead of model calls |
+| `QAVIA_WIRE=nlip` | send ECMA-430 NLIP messages carrying schema-versioned envelopes |
+| `QAVIA_KEY_ALGORITHM` | algorithm of new keys: `ed25519` (default) or `ml-dsa-65` |
+| `QAVIA_IDENTITY_DIR` | keys, trust registry and operator token (default `runtime/identities`) |
+| `QAVIA_LLM_MODEL`, `QAVIA_LLM_BASE_URL`, `QAVIA_LLM_API_KEY` | live mode endpoint |
 
-**Live mode.** Without `MATHSECNET_OFFLINE=1` the specialists are LLM agents (OpenAI Agents SDK). Set
-`MATHSECNET_LLM_MODEL` (required), `MATHSECNET_LLM_BASE_URL` and `MATHSECNET_LLM_API_KEY` for any
-OpenAI-compatible endpoint. Every security check completes before a model is called.
+## Repository structure
+```
+nlip_qavia/                reference implementation
+  communication/           NLIP wire (ECMA-430), client, server with the ordered admission checks
+  security/                canonical JSON, Ed25519 and ML-DSA-65 signing, tickets, key lifecycle,
+                           role policy, delegation
+  identity_center.py       registration, challenge-response tickets, rotation, revocation, key status
+  join_agent.py            operator tool: join or recover an agent at runtime
+  manage_identity.py       rotate or revoke a runtime identity
+  launch_agents.py         start a deployment (secure or baseline)
+  agents/, crypto/         case-study agents (offline or LLM) and the RSA mathematics
+interop/sdk_agent/         independent implementation on the official nlip-sdk
+schemas/                   JSON Schemas: core/ (generic) and rsa/ (case study); REASON_CODES.md
+conformance/               vectors-1.0.json: 9 canonical-form and 43 message vectors with expected verdicts
+scripts/                   guided demo and the experiments E1-E6
+docs/figures/              figures of this README
+```
 
-## Security notes
-- `runtime/` holds private keys and the operator control token. It is git-ignored; never commit it.
-- The insecure mode accepts forged messages by design, to show what goes wrong without NLIP-QAVIA.
-- Not provided: TLS (services bind to 127.0.0.1 only), persistent replay stores and identity-center
-  state, rotation of static keys (they are pinned out of band).
+**Case study.** Agents recover an RSA plaintext with the Franklin–Reiter related-message attack (e = 3).
+Four agents are static (Planner :8100, Algebra :8101, Number Theory :8102, Verifier :8103); a Helper
+(:8104) and an external Auditor join at runtime. The workflow exercises static and runtime senders,
+delegation, ownership handoff and third-party audit, and its result is machine-checkable.
+
+
 
 ## License
-[Apache License 2.0](LICENSE). The code extends a course lab on secure collaborative RSA cryptanalysis.
+[Apache License 2.0](LICENSE).

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:mathsecnet:core:common:1.0",
+  "$id": "urn:nlip-qavia:core:common:1.0",
   "title": "Shared definitions (generic layer)",
-  "description": "Value types reused by every MathSecNet schema. Numbers are integers within the IEEE-754 safe range so every implementation canonicalizes them identically (canonical profile in schemas/README.md); larger integers travel as decimal strings.",
+  "description": "Value types reused by every NLIP-QAVIA schema. Numbers are integers within the IEEE-754 safe range so every implementation canonicalizes them identically (canonical profile in schemas/README.md); larger integers travel as decimal strings.",
   "$defs": {
     "agent_id": {
       "type": "string",
